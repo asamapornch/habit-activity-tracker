@@ -1,0 +1,18 @@
+{
+  "service": "s65da36e2",
+  "region": "asia-southeast1",
+  "project": "cpe-se-course-2026",
+  "latestReadyRevisionName": "s65da36e2-00012-vxf",
+  "ready": true,
+  "traffic": [
+    { "revisionName": "s65da36e2-00012-vxf", "percent": 100, "latestRevision": true }
+  ],
+  "image": "asia-southeast1-docker.pkg.dev/cpe-se-course-2026/s65da36e2/s65da36e2@sha256:9d495e7818af574b628e5abab7538374ff49313066a1a720e3ae018608eb0342",
+  "revisions": [
+    { "name": "s65da36e2-00012-vxf", "createdAt": "2026-11-28T11:42:06.159923Z", "ready": true, "trafficPercent": 100 },
+    { "name": "s65da36e2-00011-269", "createdAt": "2026-11-26T11:39:27.618552Z", "ready": true, "trafficPercent": 0 },
+    { "name": "s65da36e2-00010-2mh", "createdAt": "2026-11-26T09:49:44.838204Z", "ready": true, "trafficPercent": 0 },
+    { "name": "s65da36e2-00009-b4s", "createdAt": "2026-11-21T09:41:38.056488Z", "ready": true, "trafficPercent": 0 },
+    { "name": "s65da36e2-00008-wwx", "createdAt": "2026-11-21T09:06:48.456701Z", "ready": true, "trafficPercent": 0 }
+  ]
+}
