@@ -162,23 +162,25 @@ in turn and the matching test failed; that output is saved with the run. No hand
       evidenced in §2.1/§4 (Lab 5, released on `main`).
 - [x] NFR-08: CI on every PR, merge blocked on failure — already done, evidenced in §2.1/§4 (Lab 5,
       released on `main`).
-- [ ] This contract's NFR-07 section is committed before the timing test code (this PR already
-      satisfies "contract before code" for NFR-07; NFR-06/NFR-08 are retrospective documentation of
-      already-shipped work, not subject to a red/green sequence here).
-- [ ] TEST-10.1 is committed and fails first (red) because `performance.test.ts` does not exist yet,
-      with the failing output saved under `docs/sprints/sprint-3/evidence/`.
-- [ ] Implementation (if the 500 ms budget is not already met) or the test alone (if it is) makes
-      TEST-10.1 pass (green), with the passing output saved.
-- [ ] TEST-10.2 and TEST-10.3 are added once F-07 and F-08 exist, following the same red/green
-      sequence, each in its own commit.
-- [ ] `npm test` in `backend/` passes from a clean checkout with no failing or skipped tests (once
-      F-07/F-08 exist; until then, TEST-10.2/10.3 are not yet present, not present-but-skipped).
-- [ ] No existing test file is edited.
+- [x] This contract's NFR-07 section is committed before the timing test code (v1.2 contract commit
+      `2d4a18d` before the test commit `4fdd909`).
+- [x] **Changed in v1.2 (no real red):** TEST-10.1 was planned to fail first only because
+      `performance.test.ts` did not exist; that is not an assertion failure, so it is not claimed as
+      red. All four tests pass on their first run against the merged code (controls). Each timed test
+      was shown not to be empty by a local 600 ms delay on its route (not committed): it failed with
+      "expected ... to be less than 500". Output: `docs/sprints/sprint-3/evidence/F-10-nfr07-timing.txt`.
+- [x] The 500 ms budget is already met (about 6 to 14 ms per request with 366 entries on the local
+      stack, four runs), so no handler is changed; the test alone passes (green), output saved.
+- [x] TEST-10.2 and TEST-10.3 are written in the same commit as TEST-10.1, because F-07 and F-08 are
+      merged (D-22 as settled on Issue #83).
+- [x] `npm test` in `backend/` passes with no failing or skipped tests (297 passed).
+- [x] No existing test file is edited (`performance.test.ts` is new).
 - [ ] Pull request into `sprint-1-staging` is linked to this contract and its Issue, reviewed and
-      approved by the other student with comments describing what was checked.
-- [ ] The two proposed decisions (D-22, D-23) are resolved by the reviewer before implementation
-      starts.
-- [ ] Failed or skipped tests, if any, are listed in the evidence report.
+      approved by the other student with comments describing what was checked (PR #107, reviewer
+      warunwora).
+- [x] The two proposed decisions (D-22, D-23) are resolved by the reviewer before implementation
+      starts (warunwora on Issue #83, before `4fdd909`).
+- [x] Failed or skipped tests, if any, are listed in the evidence report (none).
 
 ## 7. Version history
 
@@ -187,3 +189,4 @@ in turn and the matching test failed; that output is saved with the run. No hand
 | 1.0 | 2026-11-27 | Initial contract: NFR-06/NFR-08 documented against existing Lab 5 evidence; NFR-07 timing test specified as planned, not yet implemented | Sprint 3 planning (`docs/sprints/plan.md` §4) |
 | 1.1 | 2026-11-27 | Decision IDs renumbered to avoid collision across PRs (D-13 → D-22, D-14 → D-23); no semantic change | Reviewer-facing cleanup before Deliverable 2 review |
 | 1.2 | 2026-12-11 | D-22 and D-23 accepted by warunwora on Issue #83 (https://github.com/asamapornch/habit-activity-tracker/issues/83#issuecomment-7597759498) before any test code. NFR-07 owner and reviewer filled in. STS: fixture stated, expected bodies added, TEST-10.2/10.3 no longer "once F-07/F-08 exist" (both merged), TEST-10.4 is a config check. "No real red" paragraph: all four are controls, shown not empty with a local delay. No handler change | Final Delivery, known issue K-5, Issue #83 |
+| 1.2 | 2026-12-11 | Definition of done ticked with evidence; the "fails first" item reworded, because there is no real red (controls, proven with a local delay). No AC or test change | Final Delivery, after the test and output commits |
