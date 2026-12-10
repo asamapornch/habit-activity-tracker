@@ -1,0 +1,92 @@
+# F-10 NFR-07 timing (TEST-10.1 to TEST-10.4), controls
+# Tested commit: 4fdd909 (feature/f10-nfr07-timing); D-22/D-23 settled on Issue #83 before this test code
+# Run at: 2026-12-11 02:26 +0700; Node v26.13.1; Postgres 16 (docker compose db); local stack (this laptop)
+# Command: cd backend && npx vitest run tests/performance.test.ts --silent=false --reporter=verbose
+# Target (NFR-07): each request under 500 ms with 366 entries. No real red: all pass on the first run (see F-10 v1.2 §5).
+
+## 1. Run at 4fdd909
+
+ RUN  v5.1.0 <repo>/backend
+
+stdout | tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.1 GET /goals/:id/progress answers within 500 ms
+NFR-07 /goals/2985/progress: 10.7 ms (budget 500 ms)
+
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.1 GET /goals/:id/progress answers within 500 ms 269ms
+stdout | tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.2 GET /goals/:id/streaks answers within 500 ms
+NFR-07 /goals/2986/streaks: 8.4 ms (budget 500 ms)
+
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.2 GET /goals/:id/streaks answers within 500 ms 222ms
+stdout | tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.3 GET /goals/:id/summary answers within 500 ms
+NFR-07 /goals/2987/summary: 8.2 ms (budget 500 ms)
+
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.3 GET /goals/:id/summary answers within 500 ms 209ms
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.4 the timing tests run inside the normal npm test (no separate command, D-23) 202ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  02:26:41
+   Duration  1.18s (tests 85%, import 11%, setup 2%, transform 2%)
+
+
+## Proof not empty: 600 ms delay added locally to GET /goals/:id/progress (not committed)
+ backend/src/routes/entries.ts | 1 +
+NFR-07 /goals/2989/progress: 626.5 ms (budget 500 ms)
+ × tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.1 GET /goals/:id/progress answers within 500 ms 905ms
+NFR-07 /goals/2990/streaks: 9.7 ms (budget 500 ms)
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.2 GET /goals/:id/streaks answers within 500 ms 245ms
+NFR-07 /goals/2991/summary: 8.3 ms (budget 500 ms)
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.3 GET /goals/:id/summary answers within 500 ms 215ms
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.4 the timing tests run inside the normal npm test (no separate command, D-23) 197ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: progress took 626.5 ms: expected 626.4500830000002 to be less than 500
+      Tests  1 failed | 3 passed (4)
+
+## Proof not empty: 600 ms delay added locally to GET /goals/:id/streaks (not committed)
+ backend/src/routes/streaks.ts | 1 +
+NFR-07 /goals/2993/progress: 9.4 ms (budget 500 ms)
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.1 GET /goals/:id/progress answers within 500 ms 266ms
+NFR-07 /goals/2994/streaks: 625.1 ms (budget 500 ms)
+ × tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.2 GET /goals/:id/streaks answers within 500 ms 833ms
+NFR-07 /goals/2995/summary: 11.5 ms (budget 500 ms)
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.3 GET /goals/:id/summary answers within 500 ms 252ms
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.4 the timing tests run inside the normal npm test (no separate command, D-23) 209ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: streaks took 625.1 ms: expected 625.102 to be less than 500
+      Tests  1 failed | 3 passed (4)
+
+## Proof not empty: 600 ms delay added locally to GET /goals/:id/summary (not committed)
+ backend/src/routes/entries.ts | 1 +
+NFR-07 /goals/2997/progress: 10.0 ms (budget 500 ms)
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.1 GET /goals/:id/progress answers within 500 ms 269ms
+NFR-07 /goals/2998/streaks: 6.4 ms (budget 500 ms)
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.2 GET /goals/:id/streaks answers within 500 ms 208ms
+NFR-07 /goals/2999/summary: 626.4 ms (budget 500 ms)
+ × tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.3 GET /goals/:id/summary answers within 500 ms 826ms
+ ✓ tests/performance.test.ts > NFR-07 response time with 366 entries (F-10 AC-10.5 to AC-10.8) > TEST-10.4 the timing tests run inside the normal npm test (no separate command, D-23) 239ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: summary took 626.4 ms: expected 626.3608330000001 to be less than 500
+      Tests  1 failed | 3 passed (4)
+
+## 2. Three more runs at 4fdd909 (timing spread)
+NFR-07 /goals/3001/progress: 11.3 ms (budget 500 ms)
+NFR-07 /goals/3002/streaks: 8.5 ms (budget 500 ms)
+NFR-07 /goals/3003/summary: 8.0 ms (budget 500 ms)
+NFR-07 /goals/3005/progress: 10.8 ms (budget 500 ms)
+NFR-07 /goals/3006/streaks: 8.2 ms (budget 500 ms)
+NFR-07 /goals/3007/summary: 8.7 ms (budget 500 ms)
+NFR-07 /goals/3009/progress: 14.3 ms (budget 500 ms)
+NFR-07 /goals/3010/streaks: 8.5 ms (budget 500 ms)
+NFR-07 /goals/3011/summary: 8.9 ms (budget 500 ms)
+
+## 3. Full suites at 4fdd909
+ Test Files  21 passed (21)
+      Tests  297 passed (297)
+ Test Files  6 passed (6)
+      Tests  76 passed (76)
+
+## 4. CI run on the PR head (GitHub Actions, ubuntu runner)
+# Run 48628783606 (test-and-docker, success) on 60c391a: https://github.com/asamapornch/habit-activity-tracker/actions/runs/48628783606
+# Lines copied from the job log (gh run view 48628783606 --log):
+NFR-07 /goals/288/progress: 12.0 ms (budget 500 ms)
+NFR-07 /goals/289/streaks: 10.9 ms (budget 500 ms)
+NFR-07 /goals/290/summary: 9.6 ms (budget 500 ms)

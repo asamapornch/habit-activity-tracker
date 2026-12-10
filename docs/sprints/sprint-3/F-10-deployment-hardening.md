@@ -7,9 +7,9 @@
 | Linked requirements | NFR-06, NFR-07, NFR-08 |
 | Depends on | F-01 to F-09 (NFR-07's timing test needs a seeded goal with entries; the "full regression suite green" done-when condition needs every other feature's tests to exist), Lab 5 |
 | Needed by | — |
-| Owner | — (NFR-06/NFR-08 already delivered in Lab 5, see §2.1 — unattributed here; NFR-07 not yet assigned) |
-| Reviewer | — (NFR-07 not yet assigned) |
-| Status | **NFR-06 and NFR-08: already implemented and released (Lab 5, on `main` since `v1.1-lab7`). NFR-07: contract written (planned); no timing test exists yet.** |
+| Owner | — (NFR-06/NFR-08 already delivered in Lab 5, see §2.1 — unattributed here). NFR-07 (v1.2): asamapornch |
+| Reviewer | NFR-07 (v1.2): warunwora |
+| Status | **NFR-06 and NFR-08: already implemented and released (Lab 5, on `main` since `v1.1-lab7`). NFR-07 (v1.2): D-22/D-23 accepted (warunwora on Issue #83, https://github.com/asamapornch/habit-activity-tracker/issues/83#issuecomment-7597759498); TEST-10.1 to TEST-10.4 in `backend/tests/performance.test.ts`, PR #107.** |
 
 ## 1. Purpose
 
@@ -53,23 +53,24 @@ behaviour to implement:
 `main`. This section exists only so the traceability matrix can point at concrete evidence under
 F-10's own AC/STS (§4, §5) instead of only at Lab 5's docs.
 
-### 2.2 NFR-07 (response time) — planned, not yet built
+### 2.2 NFR-07 (response time)
 
 1. **Timing test** (`backend/tests/performance.test.ts`, new file) seeds one goal with 366 daily
    entries (SRS NFR-07: "a goal with 366 entries") and asserts that `GET /goals/:id/progress`
    (F-04), and, once they exist, `GET /goals/:id/streaks` (F-07) and `GET /goals/:id/summary` (F-08),
    each respond within **500 ms** on the local stack (the same machine/CI runner the rest of the
    suite runs on — NFR-07 says "on the local stack," not production latency).
-2. **Decision D-22 (proposed, needs review, this branch):** the test is written against whichever of
+2. **Decision D-22 (accepted by warunwora on Issue #83, v1.2):** the test is written against whichever of
    F-04/F-07/F-08 are implemented at the time this contract's code is picked up; if F-07/F-08 are not
    yet merged, the test covers `GET /goals/:id/progress` alone and is extended (new test IDs, not a
    changed one) once they exist, rather than this contract blocking on both of them first. This
-   keeps NFR-07 unblocked by Sprint 2's own dependency chain (F-06 → F-07/F-08).
+   keeps NFR-07 unblocked by Sprint 2's own dependency chain (F-06 → F-07/F-08). In v1.2 F-07 and
+   F-08 are already merged, so TEST-10.1 to TEST-10.3 are written together and none is skipped.
 3. The test measures wall-clock time around the HTTP call itself (Supertest's request, not a
    lower-level timer), so the number includes real middleware, database round trips and JSON
    serialization — the same path a real client experiences.
 4. A failing timing test is informative, not necessarily a 500 ms **hard** gate in CI at first:
-   **Decision D-23 (proposed, needs review, this branch):** the test is added as a normal `npm test`
+   **Decision D-23 (accepted by warunwora on Issue #83, v1.2):** the test is added as a normal `npm test`
    assertion (so it already blocks a merge like every other test, satisfying NFR-08's "cannot be
    merged while they fail"), but no separate CI step or threshold-tuning mechanism is added beyond
    that. If the reviewer wants a softer "warn, don't fail" mode (e.g. because CI runner performance
@@ -130,14 +131,23 @@ None. NFR-07 has no UI-visible behaviour.
 **NFR-06 and NFR-08:** no new test; existing evidence is cited in §4 and §2.1. The full backend/
 frontend suite is the ongoing regression check (§5.3 pattern from F-06/F-07/F-08/F-09).
 
-**NFR-07 — planned, not yet written as executable tests:**
+**NFR-07 (v1.2), `backend/tests/performance.test.ts`.** Fixture: one goal 2024-01-01 to 2024-12-31
+(366 days), one entry of 6 per day (target 5), "today" fixed at 2025-01-10 Bangkok so all 366 days
+have passed. Each timed test also checks the response body, so a fast but wrong answer fails too.
 
 | Test ID | Level | Covers | Input (summary) | Expected outcome |
 | --- | --- | --- | --- | --- |
-| TEST-10.1 | API/DB integration, timed | AC-10.5 | goal with 366 daily entries, `GET /goals/:id/progress` | responds within 500 ms |
-| TEST-10.2 | API/DB integration, timed | AC-10.6 | same goal, `GET /goals/:id/streaks` (once F-07 exists; skipped with a clear reason until then, not silently passing) | responds within 500 ms |
-| TEST-10.3 | API/DB integration, timed | AC-10.7 | same goal, `GET /goals/:id/summary` (once F-08 exists; same skip stance as TEST-10.2) | responds within 500 ms |
-| TEST-10.4 | API/DB integration | AC-10.8 | `npm test` in `backend/` run from a clean checkout | includes TEST-10.1 to TEST-10.3 in the normal pass/fail result, no separate command |
+| TEST-10.1 | API/DB integration, timed | AC-10.5 | goal with 366 daily entries, `GET /goals/:id/progress` | 200 with `daysElapsed` 366, `daysMet` 366, `progress` 100, within 500 ms |
+| TEST-10.2 | API/DB integration, timed | AC-10.6 | same goal, `GET /goals/:id/streaks` (F-07 is merged, so not skipped) | 200 with `currentStreak` 366 and `longestStreak` 366, within 500 ms |
+| TEST-10.3 | API/DB integration, timed | AC-10.7 | same goal, `GET /goals/:id/summary` (F-08 is merged, so not skipped) | 200 with month 2024-12-01 to 2024-12-31, `daysRecorded` 31, `daysMet` 31, within 500 ms |
+| TEST-10.4 | Config check | AC-10.8 | read `backend/package.json` and `backend/vitest.config.ts` | `test` script is `vitest run` and the vitest config does not exclude or name `performance`, so TEST-10.1 to TEST-10.3 run in the normal `npm test` |
+
+**No real red (v1.2).** The three endpoints already answer in about 10 ms with 366 entries, so
+TEST-10.1 to TEST-10.3 pass on their first run against the merged code; they are controls, not
+red-then-green tests. TEST-10.4 also passes first, since `npm test` already runs every file. To
+show the timed tests are not empty, a 600 ms delay was added locally (not committed) to each route
+in turn and the matching test failed; that output is saved with the run. No handler is changed
+(§3.2).
 
 ### 5.2 Frontend tests — none; NFR-07/06/08 have no frontend-visible behaviour.
 
@@ -152,23 +162,25 @@ frontend suite is the ongoing regression check (§5.3 pattern from F-06/F-07/F-0
       evidenced in §2.1/§4 (Lab 5, released on `main`).
 - [x] NFR-08: CI on every PR, merge blocked on failure — already done, evidenced in §2.1/§4 (Lab 5,
       released on `main`).
-- [ ] This contract's NFR-07 section is committed before the timing test code (this PR already
-      satisfies "contract before code" for NFR-07; NFR-06/NFR-08 are retrospective documentation of
-      already-shipped work, not subject to a red/green sequence here).
-- [ ] TEST-10.1 is committed and fails first (red) because `performance.test.ts` does not exist yet,
-      with the failing output saved under `docs/sprints/sprint-3/evidence/`.
-- [ ] Implementation (if the 500 ms budget is not already met) or the test alone (if it is) makes
-      TEST-10.1 pass (green), with the passing output saved.
-- [ ] TEST-10.2 and TEST-10.3 are added once F-07 and F-08 exist, following the same red/green
-      sequence, each in its own commit.
-- [ ] `npm test` in `backend/` passes from a clean checkout with no failing or skipped tests (once
-      F-07/F-08 exist; until then, TEST-10.2/10.3 are not yet present, not present-but-skipped).
-- [ ] No existing test file is edited.
+- [x] This contract's NFR-07 section is committed before the timing test code (v1.2 contract commit
+      `2d4a18d` before the test commit `4fdd909`).
+- [x] **Changed in v1.2 (no real red):** TEST-10.1 was planned to fail first only because
+      `performance.test.ts` did not exist; that is not an assertion failure, so it is not claimed as
+      red. All four tests pass on their first run against the merged code (controls). Each timed test
+      was shown not to be empty by a local 600 ms delay on its route (not committed): it failed with
+      "expected ... to be less than 500". Output: `docs/sprints/sprint-3/evidence/F-10-nfr07-timing.txt`.
+- [x] The 500 ms budget is already met (about 6 to 14 ms per request with 366 entries on the local
+      stack, four runs), so no handler is changed; the test alone passes (green), output saved.
+- [x] TEST-10.2 and TEST-10.3 are written in the same commit as TEST-10.1, because F-07 and F-08 are
+      merged (D-22 as settled on Issue #83).
+- [x] `npm test` in `backend/` passes with no failing or skipped tests (297 passed).
+- [x] No existing test file is edited (`performance.test.ts` is new).
 - [ ] Pull request into `sprint-1-staging` is linked to this contract and its Issue, reviewed and
-      approved by the other student with comments describing what was checked.
-- [ ] The two proposed decisions (D-22, D-23) are resolved by the reviewer before implementation
-      starts.
-- [ ] Failed or skipped tests, if any, are listed in the evidence report.
+      approved by the other student with comments describing what was checked (PR #107, reviewer
+      warunwora).
+- [x] The two proposed decisions (D-22, D-23) are resolved by the reviewer before implementation
+      starts (warunwora on Issue #83, before `4fdd909`).
+- [x] Failed or skipped tests, if any, are listed in the evidence report (none).
 
 ## 7. Version history
 
@@ -176,3 +188,5 @@ frontend suite is the ongoing regression check (§5.3 pattern from F-06/F-07/F-0
 | --- | --- | --- | --- |
 | 1.0 | 2026-11-27 | Initial contract: NFR-06/NFR-08 documented against existing Lab 5 evidence; NFR-07 timing test specified as planned, not yet implemented | Sprint 3 planning (`docs/sprints/plan.md` §4) |
 | 1.1 | 2026-11-27 | Decision IDs renumbered to avoid collision across PRs (D-13 → D-22, D-14 → D-23); no semantic change | Reviewer-facing cleanup before Deliverable 2 review |
+| 1.2 | 2026-12-11 | D-22 and D-23 accepted by warunwora on Issue #83 (https://github.com/asamapornch/habit-activity-tracker/issues/83#issuecomment-7597759498) before any test code. NFR-07 owner and reviewer filled in. STS: fixture stated, expected bodies added, TEST-10.2/10.3 no longer "once F-07/F-08 exist" (both merged), TEST-10.4 is a config check. "No real red" paragraph: all four are controls, shown not empty with a local delay. No handler change | Final Delivery, known issue K-5, Issue #83 |
+| 1.2 | 2026-12-11 | Definition of done ticked with evidence; the "fails first" item reworded, because there is no real red (controls, proven with a local delay). No AC or test change | Final Delivery, after the test and output commits |
