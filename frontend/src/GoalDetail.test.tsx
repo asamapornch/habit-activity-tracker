@@ -455,14 +455,16 @@ describe("AC-08.10 summary panel (TEST-08.10)", () => {
     expect(screen.queryByText(/loading summary/i)).not.toBeInTheDocument();
   });
 
-  it("TEST-08.10b (also AC-08.13) an error fetching the summary shows an alert, not a stuck loading state", async () => {
+  it("TEST-08.10b (also AC-08.13, AC-08.19) an error fetching the summary stays in the panel, no alert, not a stuck loading state", async () => {
     mockFetch({
       "GET /goals/11/entries": () => jsonResponse(200, []),
       "GET /goals/11/progress": () => jsonResponse(200, progress(5, 0, 0)),
       "GET /goals/11/summary": () => Promise.reject(new Error("network error")),
     });
     renderDetail();
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    const panel = await screen.findByRole("region", { name: /summary/i });
+    expect(await within(panel).findByText("Could not load the weekly/monthly summary.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByText(/loading summary/i)).not.toBeInTheDocument();
   });
 });
@@ -574,5 +576,48 @@ describe("AC-08.15 summary refetch after a revision (TEST-08.15)", () => {
     await waitFor(() => expect(summaryHandler).toHaveBeenCalledTimes(2));
     const panel = await screen.findByRole("region", { name: /summary/i });
     expect(within(panel).getByText(/3 days recorded, 3 met, total 24, average 8/i)).toBeInTheDocument();
+  });
+});
+
+describe("AC-08.17 summary refetch after an entry is recorded (TEST-08.17, K-2)", () => {
+  it("TEST-08.17 recording an entry triggers a second GET summary and shows the new figures", async () => {
+    const summaryHandler = vi
+      .fn()
+      .mockImplementationOnce(() => jsonResponse(200, SUMMARY))
+      .mockImplementationOnce(() =>
+        jsonResponse(200, { ...SUMMARY, week: summaryWindow("2026-11-09", "2026-11-12", 4, 3, 22.25, 5.56) }),
+      );
+    mockFetch({
+      "GET /goals/11/entries": () => jsonResponse(200, []),
+      "GET /goals/11/progress": () => jsonResponse(200, progress(5, 0, 0)),
+      "GET /goals/11/streaks": () => jsonResponse(200, { goalId: 11, currentStreak: 0, longestStreak: 0 }),
+      "GET /goals/11/summary": summaryHandler,
+      "POST /goals/11/entries": () => jsonResponse(201, NEW_ENTRY),
+    });
+    const user = userEvent.setup();
+    renderDetail();
+    const panel = await screen.findByRole("region", { name: /summary/i });
+    await within(panel).findByText(/3 days recorded, 2 met/i);
+
+    await submitEntry(user, "2026-11-03", "7.25");
+
+    await waitFor(() => expect(summaryHandler).toHaveBeenCalledTimes(2));
+    expect(await within(panel).findByText(/4 days recorded, 3 met, total 22.25, average 5.56/i)).toBeInTheDocument();
+  });
+});
+
+describe("AC-08.18 singular day count (TEST-08.18)", () => {
+  it("TEST-08.18 a window with daysRecorded 1 says \"1 day recorded\", other counts stay plural", async () => {
+    mockFetch({
+      "GET /goals/11/entries": () => jsonResponse(200, []),
+      "GET /goals/11/progress": () => jsonResponse(200, progress(5, 0, 0)),
+      "GET /goals/11/summary": () =>
+        jsonResponse(200, { ...SUMMARY, week: summaryWindow("2026-11-09", "2026-11-12", 1, 1, 6, 6) }),
+    });
+    renderDetail();
+    const panel = await screen.findByRole("region", { name: /summary/i });
+    expect(await within(panel).findByText("1 day recorded, 1 met, total 6, average 6")).toBeInTheDocument();
+    expect(within(panel).queryByText(/1 days recorded/i)).not.toBeInTheDocument();
+    expect(within(panel).getByText(/4 days recorded, 3 met, total 25, average 6.25/i)).toBeInTheDocument();
   });
 });

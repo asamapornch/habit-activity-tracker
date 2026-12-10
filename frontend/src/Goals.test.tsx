@@ -185,3 +185,40 @@ describe("AC-03.20 in-flight submit", () => {
     await waitFor(() => expect(within(form).getByRole("button", { name: /create goal/i })).toBeEnabled());
   });
 });
+
+describe("AC-06.26 goal list after a revision (TEST-06.27, K-3)", () => {
+  it("TEST-06.27 Back to goals shows the revised target and end date without another GET /goals", async () => {
+    const goalsHandler = vi.fn(() => jsonResponse(200, [G1]));
+    mockFetch({
+      "GET /templates": () => jsonResponse(200, [T]),
+      "GET /goals": goalsHandler,
+      "GET /goals/11/entries": () => jsonResponse(200, []),
+      "GET /goals/11/progress": () =>
+        jsonResponse(200, { goalId: 11, today: "2026-11-05", daysElapsed: 5, daysMet: 0, progress: 0 }),
+      "GET /goals/11/streaks": () => jsonResponse(200, { goalId: 11, currentStreak: 0, longestStreak: 0 }),
+      "GET /goals/11/summary": () => Promise.reject(new Error("not needed here")),
+      "GET /goals/11/reminder": () => Promise.reject(new Error("not needed here")),
+      "GET /reminders/upcoming": () => jsonResponse(200, []),
+      "PATCH /goals/11": () => jsonResponse(200, { ...G1, dailyTarget: 8, endDate: "2026-12-15" }),
+    });
+    const user = userEvent.setup();
+    render(<Goals onUnauthorized={vi.fn()} />);
+
+    await user.click(await screen.findByRole("button", { name: /open running goal/i }));
+    await user.click(await screen.findByRole("button", { name: /revise goal/i }));
+    const form = await screen.findByRole("form", { name: /revise goal/i });
+    await user.clear(within(form).getByLabelText(/daily target/i));
+    await user.type(within(form).getByLabelText(/daily target/i), "8");
+    await user.clear(within(form).getByLabelText(/end date/i));
+    await user.type(within(form).getByLabelText(/end date/i), "2026-12-15");
+    await user.click(within(form).getByRole("button", { name: /save/i }));
+    await screen.findByText(/8 km a day/i);
+
+    await user.click(screen.getByRole("button", { name: /back to goals/i }));
+
+    const row = (await screen.findByText("Running")).closest("li")!;
+    expect(row).toHaveTextContent("8 km");
+    expect(row).toHaveTextContent("2026-11-01 → 2026-12-15");
+    expect(goalsHandler).toHaveBeenCalledTimes(1);
+  });
+});
