@@ -454,8 +454,11 @@ describe("AC-05.10 endpoints added after Sprint 1 (F-06 to F-09)", () => {
   it("TEST-05.10c (control) P2 gets the same 404 for P1's goal and a missing goal, and nothing changes", async () => {
     const ownSummary = await request(app).get(`/goals/${goal1.id}/summary`).set("Cookie", p1Cookie);
     const ownStreaks = await request(app).get(`/goals/${goal1.id}/streaks`).set("Cookie", p1Cookie);
+    const ownReminder = await request(app).get(`/goals/${goal1.id}/reminder`).set("Cookie", p1Cookie);
     expect(ownSummary.status).toBe(200);
     expect(ownStreaks.status).toBe(200);
+    expect(ownReminder.status).toBe(404);
+    expect(ownReminder.body.error.message).toBe("No reminder schedule set for this goal.");
 
     for (const call of PER_GOAL_CALLS) {
       const other = await call.send(p2Cookie, goal1.id);
