@@ -618,3 +618,44 @@ describe("Lab 7 back-dating limit: Manager only (AC-02.25)", () => {
     expect(await listedTemplate(created.body.id)).toHaveProperty("backdateDays", null);
   });
 });
+
+describe("NUL character in name or unit (AC-02.28, Issue #74)", () => {
+  it("TEST-02.28a rejects a POST with NUL in the name with 400 and stores nothing", async () => {
+    const res = await request(app)
+      .post("/templates")
+      .set("Cookie", managerCookie)
+      .send({ ...VALID_TEMPLATE, name: "Run\u0000ning" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    await expect(prisma.template.count()).resolves.toBe(0);
+  });
+
+  it("TEST-02.28b rejects a PUT with NUL in the name with 400 and the name stays", async () => {
+    const created = await request(app).post("/templates").set("Cookie", managerCookie).send(VALID_TEMPLATE);
+    expect(created.status).toBe(201);
+
+    const res = await request(app)
+      .put(`/templates/${created.body.id}`)
+      .set("Cookie", managerCookie)
+      .send({ ...VALID_TEMPLATE, name: "Run\u0000ning" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    expect(await listedTemplate(created.body.id)).toHaveProperty("name", "Running");
+  });
+
+  it("TEST-02.28c rejects a PUT with NUL in the unit with 400 and the unit stays", async () => {
+    const created = await request(app).post("/templates").set("Cookie", managerCookie).send(VALID_TEMPLATE);
+    expect(created.status).toBe(201);
+
+    const res = await request(app)
+      .put(`/templates/${created.body.id}`)
+      .set("Cookie", managerCookie)
+      .send({ ...VALID_TEMPLATE, unit: "k\u0000m" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    expect(await listedTemplate(created.body.id)).toHaveProperty("unit", "km");
+  });
+});

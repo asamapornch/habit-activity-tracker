@@ -64,4 +64,12 @@ describe("mountFrontend", () => {
       fs.rmSync(emptyDir, { recursive: true, force: true });
     }
   });
+
+  it("TEST-09.21 returns the API's JSON 404, not index.html, for an unknown /reminders path", async () => {
+    const res = await request(buildApp(distDir)).get("/reminders/does-not-exist");
+
+    expect(res.status).toBe(404);
+    expect(res.type).toBe("application/json");
+    expect(res.body).toEqual({ error: { code: "NOT_FOUND", message: "Not found." } });
+  });
 });
