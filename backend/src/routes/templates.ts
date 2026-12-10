@@ -55,6 +55,10 @@ function parseTemplateInput(body: unknown): TemplateInput | null {
   const backdateDays = body.backdateDays ?? null;
   if (typeof name !== "string" || typeof unit !== "string") return null;
 
+  // Postgres text columns cannot hold a NUL byte; reject it here as a 400
+  // instead of letting the insert fail as a 500 (F-02 AC-02.28, Issue #74).
+  if (name.includes("\u0000") || unit.includes("\u0000")) return null;
+
   const trimmedName = name.trim();
   const trimmedUnit = unit.trim();
   if (trimmedName.length < 1 || trimmedName.length > 100) return null;
