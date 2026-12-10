@@ -23,7 +23,10 @@ authRouter.post("/auth/login", async (req, res, next) => {
       return;
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    // An email with a NUL byte can never match a user and Postgres rejects it
+    // (500), so skip the lookup and answer like an unknown email
+    // (F-01 AC-01.19, Issue #74). bcrypt still runs, so timing is unchanged.
+    const user = email.includes("\u0000") ? null : await prisma.user.findUnique({ where: { email } });
     const passwordMatches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
 
     if (!user || !passwordMatches) {

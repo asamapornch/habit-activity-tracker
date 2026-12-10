@@ -9,7 +9,7 @@
 | Needed by | — |
 | Owner | warunwora (Student 2) |
 | Reviewer | asamapornch (Student 1) |
-| Status | **v1.5: Implemented on `feature/f09-reminder-schedules` (Issue #82): migration, API Slice 1 and 2, Reminder and Upcoming reminders panels. 23 backend and 9 UI tests red, then green, plus 2 UI controls (TEST-09.20a/b); evidence in `docs/sprints/sprint-3/evidence/F-09-*`. PR #86 approved by asamapornch and merged to `sprint-1-staging` (`3653773`, 2026-11-28).** |
+| Status | **v1.5: Implemented on `feature/f09-reminder-schedules` (Issue #82): migration, API Slice 1 and 2, Reminder and Upcoming reminders panels. 23 backend and 9 UI tests red, then green, plus 2 UI controls (TEST-09.20a/b); evidence in `docs/sprints/sprint-3/evidence/F-09-*`. PR #86 approved by asamapornch and merged to `sprint-1-staging` (`3653773`, 2026-11-28).** v1.6: AC-09.21 (K-1) implemented in PR #104. |
 
 ## 1. Purpose
 
@@ -196,6 +196,7 @@ Added in v1.2 at implementation start (same pattern as F-03/F-04/F-06).
 | AC-09.11 | An instance that would fall before the goal's `startDate` or after its `endDate` is excluded, even though it matches a scheduled weekday within the 7-day window. | BR-13 |
 | AC-09.12 | A goal with no reminder schedule contributes nothing to the list; a Participant with no goals, or none with a schedule, gets an empty list. | FR-14 |
 | AC-09.13 | The list is sorted by date, then time, then `goalId`; a Manager receives 403; anonymous receives 401. | FR-14, NFR-02 |
+| AC-09.21 (v1.6) | An unknown path under `/reminders/` (e.g. `GET /reminders/does-not-exist`) returns the API's JSON `404 NOT_FOUND`, not the frontend `index.html`, when the backend serves the built frontend. | NFR-05 (known issue K-1) |
 
 **UI (v1.2):**
 
@@ -240,6 +241,7 @@ Added in v1.2 at implementation start (same pattern as F-03/F-04/F-06).
 | TEST-09.12b | API/DB integration | AC-09.12 | `P2` owns no goals with a schedule | `GET /reminders/upcoming` returns `[]` |
 | TEST-09.13a | API/DB integration | AC-09.13 | `P1` has two goals whose schedules both fire on the same date and time | both appear, ordered by `goalId` |
 | TEST-09.13b | API integration | AC-09.13 | no cookie; then `M` | 401; then 403 |
+| TEST-09.21 | API integration | AC-09.21 | `mountFrontend` with a fixture `index.html`; `GET /reminders/does-not-exist` (in `backend/tests/staticFrontend.test.ts`) | 404, body `{ error: { code: "NOT_FOUND", message: "Not found." } }`, no HTML |
 
 ### 5.2 Frontend tests (v1.2)
 
@@ -301,3 +303,4 @@ choice so a later change to it fails a test.
 | 1.3 | 2026-11-28 | Status only: implemented (migration, routes, UI); DoD ticked with the per-slice order deviation noted. No behaviour change. | Implementation done, before review |
 | 1.4 | 2026-11-28 | AC-09.20 and TEST-09.20a/b (controls) added for the panel-only load error of §3.3; §3.3 names the two messages; §5 heading no longer says "planned". | asamapornch review on #86, finding 1 and suggestion 1 |
 | 1.5 | 2026-11-28 | Status only: PR #86 approved and merged. No behaviour, AC or test change. | Combined Sprint 2/3 docs update after the merges |
+| 1.6 | 2026-12-11 | AC-09.21 and TEST-09.21: unknown `/reminders/*` paths return the JSON 404 (K-1). No other AC or test changed | Known issue K-1 (`docs/traceability.md` §6) |

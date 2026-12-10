@@ -8,7 +8,7 @@ import { sendError } from "./errors.js";
 // separates "API request" from "SPA client route". This list is the one
 // place that has to know all of them, so an unmatched request under one of
 // these still gets the API's own 404 instead of index.html.
-const API_PATH_PREFIXES = ["/health", "/ready", "/auth", "/templates", "/goals"];
+const API_PATH_PREFIXES = ["/health", "/ready", "/auth", "/templates", "/goals", "/reminders"];
 
 function isApiPath(pathname: string): boolean {
   return API_PATH_PREFIXES.some(
