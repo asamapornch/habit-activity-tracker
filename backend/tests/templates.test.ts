@@ -658,4 +658,15 @@ describe("NUL character in name or unit (AC-02.28, Issue #74)", () => {
     expect(res.body.error.code).toBe("VALIDATION_ERROR");
     expect(await listedTemplate(created.body.id)).toHaveProperty("unit", "km");
   });
+
+  it("TEST-02.28d (control) rejects a POST with NUL in the unit with 400 and stores nothing", async () => {
+    const res = await request(app)
+      .post("/templates")
+      .set("Cookie", managerCookie)
+      .send({ ...VALID_TEMPLATE, unit: "k\u0000m" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    await expect(prisma.template.count()).resolves.toBe(0);
+  });
 });
