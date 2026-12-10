@@ -65,3 +65,13 @@ AssertionError: expected 204 to be 404 // Object.is equality
 AssertionError: expected [ { goalId: 4685, …(2) }, …(6) ] to deeply equal []
       Tests  1 failed | 3 passed | 23 skipped (27)
 
+
+# Re-run after the #106 review fix
+# Tested commit: f557b1c (TEST-05.10c adds the owner GET /goals/:G1/reminder control)
+# Run at: 2026-12-11 02:19 +0700; full backend suite on the same commit: Tests  293 passed (293); frontend unchanged 76 passed (76).
+ ✓ tests/access.test.ts > AC-05.10 endpoints added after Sprint 1 (F-06 to F-09) > TEST-05.10a (control) no cookie: every Sprint 2/3 endpoint returns 401
+ ✓ tests/access.test.ts > AC-05.10 endpoints added after Sprint 1 (F-06 to F-09) > TEST-05.10b (control) Manager: every Sprint 2/3 endpoint returns 403 and nothing changes
+ ✓ tests/access.test.ts > AC-05.10 endpoints added after Sprint 1 (F-06 to F-09) > TEST-05.10c (control) P2 gets the same 404 for P1's goal and a missing goal, and nothing changes
+ ✓ tests/access.test.ts > AC-05.10 endpoints added after Sprint 1 (F-06 to F-09) > TEST-05.10d (control) GET /reminders/upcoming lists only the caller's own schedules
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
