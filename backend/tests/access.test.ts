@@ -401,3 +401,97 @@ describe("AC-05.9 ownership checked before goal-dependent validation", () => {
     expectIdenticalNotFound(onG1, onMissing);
   });
 });
+
+// F-05 v1.3 AC-05.10: endpoints added after Sprint 1 (F-06 to F-09). Controls, see the contract.
+const VALID_REVISION_BODY = { dailyTarget: 6 };
+const VALID_REMINDER_BODY = { weekdays: [0, 1, 2, 3, 4, 5, 6], time: "08:00" };
+
+type Call = { label: string; send: (cookie: string | null, goalId: number) => Promise<Response> };
+
+function withCookie(req: request.Test, cookie: string | null) {
+  return cookie ? req.set("Cookie", cookie) : req;
+}
+
+const PER_GOAL_CALLS: Call[] = [
+  { label: "PATCH /goals/:id", send: (c, id) => withCookie(request(app).patch(`/goals/${id}`), c).send(VALID_REVISION_BODY) },
+  { label: "GET /goals/:id/summary", send: (c, id) => withCookie(request(app).get(`/goals/${id}/summary`), c) },
+  { label: "GET /goals/:id/streaks", send: (c, id) => withCookie(request(app).get(`/goals/${id}/streaks`), c) },
+  { label: "PUT /goals/:id/reminder", send: (c, id) => withCookie(request(app).put(`/goals/${id}/reminder`), c).send(VALID_REMINDER_BODY) },
+  { label: "GET /goals/:id/reminder", send: (c, id) => withCookie(request(app).get(`/goals/${id}/reminder`), c) },
+  { label: "DELETE /goals/:id/reminder", send: (c, id) => withCookie(request(app).delete(`/goals/${id}/reminder`), c) },
+];
+
+const UPCOMING_CALL: Call = {
+  label: "GET /reminders/upcoming",
+  send: (c) => withCookie(request(app).get("/reminders/upcoming"), c),
+};
+
+async function expectGoal1Unchanged() {
+  const stored = await prisma.goal.findUniqueOrThrow({ where: { id: goal1.id } });
+  expect(stored.dailyTarget).toBe(5);
+  await expect(prisma.goalRevision.count()).resolves.toBe(0);
+  await expect(prisma.reminderSchedule.count()).resolves.toBe(0);
+}
+
+describe("AC-05.10 endpoints added after Sprint 1 (F-06 to F-09)", () => {
+  it("TEST-05.10a (control) no cookie: every Sprint 2/3 endpoint returns 401", async () => {
+    for (const call of [...PER_GOAL_CALLS, UPCOMING_CALL]) {
+      const res = await call.send(null, goal1.id);
+      expect(res.status, call.label).toBe(401);
+      expect(res.body.error.code, call.label).toBe("UNAUTHENTICATED");
+    }
+  });
+
+  it("TEST-05.10b (control) Manager: every Sprint 2/3 endpoint returns 403 and nothing changes", async () => {
+    for (const call of [...PER_GOAL_CALLS, UPCOMING_CALL]) {
+      const res = await call.send(managerCookie, goal1.id);
+      expect(res.status, call.label).toBe(403);
+      expect(res.body.error.code, call.label).toBe("FORBIDDEN");
+    }
+    await expectGoal1Unchanged();
+  });
+
+  it("TEST-05.10c (control) P2 gets the same 404 for P1's goal and a missing goal, and nothing changes", async () => {
+    const ownSummary = await request(app).get(`/goals/${goal1.id}/summary`).set("Cookie", p1Cookie);
+    const ownStreaks = await request(app).get(`/goals/${goal1.id}/streaks`).set("Cookie", p1Cookie);
+    expect(ownSummary.status).toBe(200);
+    expect(ownStreaks.status).toBe(200);
+
+    for (const call of PER_GOAL_CALLS) {
+      const other = await call.send(p2Cookie, goal1.id);
+      const missing = await call.send(p2Cookie, 99999);
+      expect(other.status, call.label).toBe(404);
+      expectIdenticalNotFound(other, missing);
+    }
+    await expectGoal1Unchanged();
+  });
+
+  it("TEST-05.10d (control) GET /reminders/upcoming lists only the caller's own schedules", async () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const goal3 = await prisma.goal.create({
+      data: {
+        userId: p1.id,
+        templateId: template.id,
+        dailyTarget: 5,
+        startDate: new Date(Date.now() - 2 * DAY_MS),
+        endDate: new Date(Date.now() + 30 * DAY_MS),
+      },
+    });
+    const set = await request(app).put(`/goals/${goal3.id}/reminder`).set("Cookie", p1Cookie).send(VALID_REMINDER_BODY);
+    expect(set.status).toBe(200);
+
+    const p1Upcoming = await request(app).get("/reminders/upcoming").set("Cookie", p1Cookie);
+    const p2Upcoming = await request(app).get("/reminders/upcoming").set("Cookie", p2Cookie);
+
+    expect(p1Upcoming.status).toBe(200);
+    expect(p1Upcoming.body.length).toBeGreaterThan(0);
+    expect(p1Upcoming.body.every((i: { goalId: number }) => i.goalId === goal3.id)).toBe(true);
+    expect(p2Upcoming.status).toBe(200);
+    expect(p2Upcoming.body).toEqual([]);
+
+    const p2Delete = await request(app).delete(`/goals/${goal3.id}/reminder`).set("Cookie", p2Cookie);
+    expect(p2Delete.status).toBe(404);
+    const stillThere = await request(app).get(`/goals/${goal3.id}/reminder`).set("Cookie", p1Cookie);
+    expect(stillThere.status).toBe(200);
+  });
+});
