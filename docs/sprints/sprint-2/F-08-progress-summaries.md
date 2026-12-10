@@ -119,9 +119,12 @@ window's date range (`start` to `end`) and its `daysRecorded`, `daysMet`, `total
 window with `daysRecorded` 0 shows an explicit empty message ("No entries recorded this
 week."/"...this month.") instead of zero-styled figures, so a reader is not left wondering whether
 zero is a real result or a loading/error artifact. A loading message is shown while the summary is
-being fetched; an error fetching it shows an error message (`role="alert"`), not a stuck loading
+being fetched; an error fetching it shows an error message inside the panel (v1.9: a plain
+`status-message`, no `role="alert"`, the same choice as F-07 and F-09), not a stuck loading
 state; a 401 returns to the login screen (AC-04.22 pattern). After a goal revision (F-06 §3.3)
-succeeds, the panel refetches so `daysMet` reflects the new target without a page reload. The panel
+succeeds, the panel refetches so `daysMet` reflects the new target without a page reload; since
+v1.9 it also refetches after an entry is recorded (K-2). A count of 1 reads "1 day recorded", not
+"1 days recorded" (v1.9). The panel
 is reachable only from the goal screen, which only the owning Participant can open (AC-03.16,
 AC-04.22) — this feature's UI adds no separate visibility check.
 
@@ -141,10 +144,13 @@ AC-04.22) — this feature's UI adds no separate visibility check.
 | AC-08.10 (UI) | The goal screen shows a "This week / this month" panel with `daysRecorded`, `daysMet`, `total` and `average` for both windows, fetched from `GET /goals/:id/summary`; a loading message is shown while it is fetched. | FR-12, §3.3 |
 | AC-08.11 (UI) | Each window shows its date range (`start` to `end`) alongside its figures. | FR-12 |
 | AC-08.12 (UI) | A window with `daysRecorded` 0 shows an explicit empty-state message instead of zero-styled figures. | FR-12 |
-| AC-08.13 (UI) | An error fetching the summary shows an error message (`role="alert"`), not a stuck loading state; a 401 returns to the login screen. | NFR-02, NFR-05 |
+| AC-08.13 (UI) | An error fetching the summary shows an error message, not a stuck loading state; a 401 returns to the login screen. v1.9: the message stays inside the panel as a `status-message`, with no `role="alert"` (see AC-08.19). | NFR-02, NFR-05 |
 | AC-08.14 (UI) | The panel is only reachable from the goal screen, which only the owning Participant can open (AC-03.16, AC-04.22); this feature's UI adds no separate visibility check. | BR-08 |
 | AC-08.15 (UI) | After a goal revision (F-06 §3.3) succeeds, the panel refetches and `daysMet` reflects the new target without a page reload. | BR-11 |
 | AC-08.16 | After an `endDate` revision extends a goal's end, the week/month windows' natural end (and hence `windowEnd`, `daysRecorded`, `daysMet`, `total`, `average`) are computed against the end date in effect today, not the stale stored end — a day added by the extension is counted once an entry exists for it, exactly as F-06's own progress fix (AC-06.23) does for `GET /goals/:id/progress`. | BR-11, §2 step 3 |
+| AC-08.17 (UI, v1.9) | After an entry is recorded on the goal screen, the panel calls `GET /goals/:id/summary` again and shows the new figures without a page reload. | FR-12 (known issue K-2) |
+| AC-08.18 (UI, v1.9) | A window with `daysRecorded` 1 says "1 day recorded"; any other count says "N days recorded". | FR-12 |
+| AC-08.19 (UI, v1.9) | A failed summary load shows "Could not load the weekly/monthly summary." inside the panel as a `status-message`, with no `role="alert"`, the same choice as F-07 §3.3 and F-09. | NFR-05 (known issue K-4) |
 
 ## 5. Software test specification (STS) — planned, not yet written as executable tests
 
@@ -172,12 +178,14 @@ File: `frontend/src/GoalDetail.test.tsx`.
 | Test ID | Covers | Input | Expected result |
 | --- | --- | --- | --- |
 | TEST-08.10a | AC-08.10 | Goal screen rendered; `GET /goals/11/summary` left pending, then resolved with week/month figures | a loading message is shown first; then the panel shows both windows' `daysRecorded`/`daysMet`/`total`/`average` |
-| TEST-08.10b | AC-08.10 | `GET /goals/11/summary` rejected | an error message (`role="alert"`) is shown, not an endless loading state (also covers AC-08.13) |
+| TEST-08.10b | AC-08.10 | `GET /goals/11/summary` rejected | an error message is shown, not an endless loading state (also covers AC-08.13). **Changed in v1.9 (K-4):** the message "Could not load the weekly/monthly summary." is found inside the Summary panel and there is no `role="alert"` on the page; until v1.8 this test looked for `role="alert"` |
 | TEST-08.11 | AC-08.11 | `GET /goals/11/summary` resolves with `week.start "2026-11-09"`, `week.end "2026-11-12"` | the week panel shows "2026-11-09 to 2026-11-12" (and similarly for month) |
 | TEST-08.12 | AC-08.12 | `GET /goals/11/summary` resolves with `week.daysRecorded` 0 | the week panel shows "No entries recorded this week." instead of `0`/`0`/`0`/`0` |
 | TEST-08.13 | AC-08.13 | Rendered through `App`; `GET /goals/11/summary` mocked to 401 | the login form is shown |
 | TEST-08.14 | AC-08.14 | `Goals` rendered as a Participant with one own goal, then (fresh render) as a Manager | Participant: opening the goal shows the summary panel; Manager: no goal screen exists to open (AC-03.16), so the panel is unreachable by construction |
 | TEST-08.15 | AC-08.15 | Goal screen rendered; a revision submitted via the "Revise goal" control (F-06 §3.3) succeeds | `GET /goals/11/summary` is called a second time after the revision resolves, and the panel shows the refreshed figures |
+| TEST-08.17 | AC-08.17 | Goal screen rendered; `GET /goals/11/summary` first returns week `daysRecorded` 3, then 4; an entry recorded through the form (`POST /goals/11/entries` 201) | `GET /goals/11/summary` is called a second time after the entry is saved, and the panel shows "4 days recorded" |
+| TEST-08.18 | AC-08.18 | `GET /goals/11/summary` resolves with week `daysRecorded` 1 and month `daysRecorded` 4 | the week window says "1 day recorded, ..." (no "1 days"); the month window still says "4 days recorded, ..." |
 
 ### 5.3 Regression — must stay unchanged
 
@@ -227,3 +235,4 @@ File: `frontend/src/GoalDetail.test.tsx`.
 | 1.6 | 2026-11-28 | Status line updated: F-08 is implemented on PR #85 (was "no code yet"). §2 step 4 says "the end date in effect today" instead of "the goal's `endDate`", so it does not read as the stored column. No behaviour, AC or test change. | Review by warunwora on #77 |
 | 1.7 | 2026-11-28 | Status: PR #85 merged. D-18/D-19 marked settled (accepted as written by warunwora in the #77 approval; note: after F-08 was implemented, not before). Owner/Reviewer and the DoD are left to the owner. | Combined Sprint 2/3 docs update after the merges |
 | 1.8 | 2026-11-28 | Owner asamapornch and Reviewer warunwora filled in. Definition of done ticked with evidence (commits, outputs, PR #85); the "no existing test file is edited" item reworded, because TEST-08.10 to TEST-08.15 were added to `GoalDetail.test.tsx` as new cases only; the D-18/D-19 item stays unticked with a note (accepted after implementation). No behaviour, AC or test change. | Owner check on #97 |
+| 1.9 | 2026-12-11 | Known issues K-2 and K-4 and the "1 days" wording. AC-08.17 (refetch after an entry is recorded) with TEST-08.17, AC-08.18 ("1 day recorded") with TEST-08.18, AC-08.19 (load error stays in the panel, no `role="alert"`) with TEST-08.10b changed; §3.3 and AC-08.13 reworded to match. **TEST-08.10b is the only existing test whose expected result changes**: it looked for `role="alert"`, now it looks for the message in the panel and no alert. Other AC and tests unchanged | Known issues K-2, K-4 (`docs/traceability.md` §6), Final Delivery |

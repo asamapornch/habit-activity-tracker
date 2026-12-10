@@ -243,7 +243,8 @@ per §2.6). Submitting sends `PATCH /goals/:id` with only the field(s) the Parti
 changed from those prefilled values (§2's field rules — the other key is omitted, not sent
 unchanged). On success the form closes and the goal screen shows the response's new effective
 value(s) immediately (no extra `GET`, no page reload — the `PATCH` response body already is the
-currently effective goal, §3.1). A 400, 404 or 409 is shown with the server's message verbatim and
+currently effective goal, §3.1). Since v1.8 the same response also updates that goal's row in the
+goal list, so "Back to goals" shows the new target and end date without a reload (K-3). A 400, 404 or 409 is shown with the server's message verbatim and
 the form stays open with what was typed (AC-03.18/AC-04.21 pattern); the submit control is disabled
 while the request is in flight; a 401 returns to the login screen (AC-04.22 pattern). The control is
 reachable only from the goal screen, which only a signed-in Participant viewing one of their own
@@ -279,6 +280,7 @@ role/ownership check.
 | AC-06.23 | `GET /goals/:id/progress`'s `daysElapsed`/`lastDay` (BR-09) is capped at the goal's currently effective end date, not its stored one; a day added to the window by an `endDate` extension is included once an entry exists for it. | BR-09, §3.2 |
 | AC-06.24 | For a goal with zero revisions, AC-06.20 to AC-06.23's behaviour is bit-for-bit identical to Sprint 1 (the effective end date equals the stored one) — verified by the full existing regression suite (§5.3), not a separate new test. | §3.2 |
 | AC-06.25 (D-24) | Any revision attempt (either field) on a goal whose currently effective end date is before today returns 409 `CONFLICT` `This goal has already ended and cannot be revised.`, and nothing is stored; a goal whose effective end date is today itself is not yet ended and a revision on it succeeds normally. | D-24 |
+| AC-06.26 (UI, v1.8) | After a successful revision, going "Back to goals" shows that goal's row with the new effective `dailyTarget` and `endDate` from the `PATCH` response, without a reload and without another `GET /goals`. | FR-10 (known issue K-3) |
 
 ## 5. Software test specification (STS) — planned, not yet written as executable tests
 
@@ -330,6 +332,7 @@ Test IDs start at TEST-06.15 (TEST-06.14 is already used by the backend unit tes
 | TEST-06.18 | AC-06.17 | `PATCH /goals/11` left pending | the Revise form's submit button is disabled until the request resolves |
 | TEST-06.19 | AC-06.18 | Rendered through `App`; `PATCH /goals/11` mocked to 401 | the login form is shown |
 | TEST-06.20 | AC-06.19 | `Goals` rendered as a Participant with one own goal, then (fresh render) as a Manager | Participant: opening the goal shows the "Revise goal" control; Manager: no goal screen exists to open at all (AC-03.16 — Manager sees no Goals section), so the control is unreachable by construction |
+| TEST-06.27 | AC-06.26 | `Goals` rendered as a Participant with `G1` (`dailyTarget` 5, `endDate` "2026-11-30"); goal opened; both fields revised; `PATCH /goals/11` returns 200 `{ ..., dailyTarget: 8, endDate: "2026-12-15" }`; "Back to goals" clicked (in `frontend/src/Goals.test.tsx`) | the Running row shows "8 km" and "2026-11-01 → 2026-12-15"; `GET /goals` was called once only |
 
 ### 5.3 Regression — must stay unchanged
 
@@ -395,3 +398,4 @@ Test IDs start at TEST-06.15 (TEST-06.14 is already used by the backend unit tes
 | 1.5 | 2026-11-28 | D-13, D-14, D-15 and D-24 settled: warunwora accepted all four as written on #76; "(proposed, needs review)" removed from the header, §2 steps 5 and 7, §2.5, §3.1, AC-06.12, AC-06.25 and TEST-06.14; §6 item checked. §3.4 last sentence corrected: since v1.4 the `endDate` side of `effectiveOn` is also read by D-24, the entry date range, both BR-04 overlap call sites and the progress and F-07/F-08 `lastDay`. No behaviour, AC or test change. | Re-review by warunwora on #76 (2026-11-28) |
 | 1.6 | 2026-11-28 | Status only: PR #84 merged to `sprint-1-staging`. No behaviour, AC or test change. | Combined Sprint 2/3 docs update after the merges |
 | 1.7 | 2026-11-28 | Definition of done: the v1.4 red/green items, the PR item (#76 and #84 approved and merged) and the failed/skipped item are ticked with their evidence. No behaviour, AC or test change. | Owner check on #97 |
+| 1.8 | 2026-12-11 | Known issue K-3: AC-06.26 and TEST-06.27, the goal list shows the revised target and end date after "Back to goals". §3.3 says so. Existing AC and tests unchanged | Known issue K-3 (`docs/traceability.md` §6), Final Delivery |
