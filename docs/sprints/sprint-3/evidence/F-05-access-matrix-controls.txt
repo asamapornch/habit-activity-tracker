@@ -1,0 +1,77 @@
+# F-05 v1.3 access matrix (TEST-05.10a to 05.10d), controls
+# Tested commit: 75c6215 (test/access-sprint2-3)
+# Run at: 2026-12-11 02:13 +0700; Node v26.13.1; Postgres 16 (docker compose db)
+# Command: cd backend && npx vitest run tests/access.test.ts --reporter=verbose
+# Controls: the endpoints are merged, so all 4 pass on first run. Proof they are not empty: three guards removed locally one at a time (not committed), output at the end.
+# Full suites on the same commit: backend Tests  293 passed (293); frontend Tests  76 passed (76).
+
+
+ RUN  v5.1.0 <repo>/backend
+
+ ✓ tests/access.test.ts > AC-05.1 anonymous access > TEST-05.1a no cookie: GET /templates returns 401 UNAUTHENTICATED 471ms
+ ✓ tests/access.test.ts > AC-05.1 anonymous access > TEST-05.1b no cookie: POST /templates and PUT /templates/:id each return 401 402ms
+ ✓ tests/access.test.ts > AC-05.1 anonymous access > TEST-05.1c no cookie: POST /goals, GET /goals, GET /goals/:id each return 401 382ms
+ ✓ tests/access.test.ts > AC-05.1 anonymous access > TEST-05.1d no cookie: POST/GET entries and GET progress each return 401 383ms
+ ✓ tests/access.test.ts > AC-05.2 Participant cannot manage templates > TEST-05.2a Participant POST /templates returns 403 and stores nothing 382ms
+ ✓ tests/access.test.ts > AC-05.2 Participant cannot manage templates > TEST-05.2b Participant PUT /templates/:id returns 403 and the template is unchanged 383ms
+ ✓ tests/access.test.ts > AC-05.3 Manager cannot use Participant-only endpoints > TEST-05.3a Manager GET /goals/:id returns 403 (not 200, not 404) 383ms
+ ✓ tests/access.test.ts > AC-05.3 Manager cannot use Participant-only endpoints > TEST-05.3b Manager GET /goals returns 403 377ms
+ ✓ tests/access.test.ts > AC-05.3 Manager cannot use Participant-only endpoints > TEST-05.3c Manager POST /goals returns 403 and goal count is unchanged 378ms
+ ✓ tests/access.test.ts > AC-05.3 Manager cannot use Participant-only endpoints > TEST-05.3d Manager GET /goals/:id/entries and GET /goals/:id/progress each return 403 379ms
+ ✓ tests/access.test.ts > AC-05.3 Manager cannot use Participant-only endpoints > TEST-05.3e Manager POST /goals/:id/entries returns 403 and entry count is unchanged 389ms
+ ✓ tests/access.test.ts > AC-05.4 / AC-05.8 ownership on reads > TEST-05.4a owner P1 gets 200 (control); P2 gets 404 on the same GET /goals/:id 391ms
+ ✓ tests/access.test.ts > AC-05.4 / AC-05.8 ownership on reads > TEST-05.4b owner P1 gets 200 and lists E1 (control); P2 gets 404 on GET /goals/:id/entries 384ms
+ ✓ tests/access.test.ts > AC-05.4 / AC-05.8 ownership on reads > TEST-05.4c owner P1 gets 200 (control); P2 gets 404 on GET /goals/:id/progress 387ms
+ ✓ tests/access.test.ts > AC-05.5 / AC-05.8 ownership on writes > TEST-05.5 owner P1 gets 201 (control); P2 gets 404 and no entry is created 383ms
+ ✓ tests/access.test.ts > AC-05.6 own goals only > TEST-05.6 P1's list has only G1; P2's list has only their own goal G2 385ms
+ ✓ tests/access.test.ts > AC-05.7 identical response for another's goal and a missing goal > TEST-05.7a P2 control on GET /goals/:id then identical 404 for G1 and for a missing id 384ms
+ ✓ tests/access.test.ts > AC-05.7 identical response for another's goal and a missing goal > TEST-05.7b P2 control on GET /goals/:id/entries then identical 404 for G1 and for a missing id 388ms
+ ✓ tests/access.test.ts > AC-05.7 identical response for another's goal and a missing goal > TEST-05.7c P2 control on GET /goals/:id/progress then identical 404 for G1 and for a missing id 385ms
+ ✓ tests/access.test.ts > AC-05.7 identical response for another's goal and a missing goal > TEST-05.7d P2 control on POST /goals/:id/entries then identical 404 for G1 and for a missing id 389ms
+ ✓ tests/access.test.ts > AC-05.9 ownership checked before goal-dependent validation > TEST-05.9a control P1 gets 400 for a date before the goal start; P2 gets identical 404 on G1 and a missing id 384ms
+ ✓ tests/access.test.ts > AC-05.9 ownership checked before goal-dependent validation > TEST-05.9b control P1 gets 400 for a value above the template maximum; P2 gets identical 404 on G1 and a missing id 382ms
+ ✓ tests/access.test.ts > AC-05.9 ownership checked before goal-dependent validation > TEST-05.9c control P1 gets 409 for a date that already has an entry; P2 gets identical 404 on G1 and a missing id 384ms
+ ✓ tests/access.test.ts > AC-05.10 endpoints added after Sprint 1 (F-06 to F-09) > TEST-05.10a (control) no cookie: every Sprint 2/3 endpoint returns 401 437ms
+ ✓ tests/access.test.ts > AC-05.10 endpoints added after Sprint 1 (F-06 to F-09) > TEST-05.10b (control) Manager: every Sprint 2/3 endpoint returns 403 and nothing changes 407ms
+ ✓ tests/access.test.ts > AC-05.10 endpoints added after Sprint 1 (F-06 to F-09) > TEST-05.10c (control) P2 gets the same 404 for P1's goal and a missing goal, and nothing changes 433ms
+ ✓ tests/access.test.ts > AC-05.10 endpoints added after Sprint 1 (F-06 to F-09) > TEST-05.10d (control) GET /reminders/upcoming lists only the caller's own schedules 398ms
+
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+   Start at  02:11:37
+   Duration  10.96s (tests 98%, import 1%)
+
+
+# Control proofs (each break reverted before the next)
+## Break: requireRole("PARTICIPANT") removed from GET /goals/:id/streaks (src/routes/streaks.ts)
+     × TEST-05.10a (control) no cookie: every Sprint 2/3 endpoint returns 401
+     × TEST-05.10b (control) Manager: every Sprint 2/3 endpoint returns 403 and nothing changes
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: GET /goals/:id/streaks: expected 200 to be 401 // Object.is equality
+AssertionError: GET /goals/:id/streaks: expected 404 to be 403 // Object.is equality
+      Tests  2 failed | 2 passed | 23 skipped (27)
+
+## Break: ownership (userId) removed from findOwnGoalId (src/routes/reminders.ts)
+     × TEST-05.10c (control) P2 gets the same 404 for P1's goal and a missing goal, and nothing changes
+     × TEST-05.10d (control) GET /reminders/upcoming lists only the caller's own schedules
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: PUT /goals/:id/reminder: expected 200 to be 404 // Object.is equality
+AssertionError: expected 204 to be 404 // Object.is equality
+      Tests  2 failed | 2 passed | 23 skipped (27)
+
+## Break: userId filter removed from GET /reminders/upcoming (src/routes/reminders.ts)
+     × TEST-05.10d (control) GET /reminders/upcoming lists only the caller's own schedules
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ { goalId: 4685, …(2) }, …(6) ] to deeply equal []
+      Tests  1 failed | 3 passed | 23 skipped (27)
+
+
+# Re-run after the #106 review fix
+# Tested commit: f557b1c (TEST-05.10c adds the owner GET /goals/:G1/reminder control)
+# Run at: 2026-12-11 02:19 +0700; full backend suite on the same commit: Tests  293 passed (293); frontend unchanged 76 passed (76).
+ ✓ tests/access.test.ts > AC-05.10 endpoints added after Sprint 1 (F-06 to F-09) > TEST-05.10a (control) no cookie: every Sprint 2/3 endpoint returns 401
+ ✓ tests/access.test.ts > AC-05.10 endpoints added after Sprint 1 (F-06 to F-09) > TEST-05.10b (control) Manager: every Sprint 2/3 endpoint returns 403 and nothing changes
+ ✓ tests/access.test.ts > AC-05.10 endpoints added after Sprint 1 (F-06 to F-09) > TEST-05.10c (control) P2 gets the same 404 for P1's goal and a missing goal, and nothing changes
+ ✓ tests/access.test.ts > AC-05.10 endpoints added after Sprint 1 (F-06 to F-09) > TEST-05.10d (control) GET /reminders/upcoming lists only the caller's own schedules
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
