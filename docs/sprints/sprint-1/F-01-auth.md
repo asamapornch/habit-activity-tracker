@@ -86,6 +86,7 @@ is a convenience only; the API enforces access (NFR-02).
 | AC-01.9 | An anonymous request to a `requireRole("MANAGER")` route returns 401 (not 403). | NFR-02 |
 | AC-01.10 | Logging in again while presenting an existing session cookie issues a new session id, and the old cookie no longer authenticates. | NFR-02 |
 | AC-01.11 | A malformed JSON request body (e.g. `{bad`) returns `400 VALIDATION_ERROR`, and an unexpected server error returns `500 INTERNAL_ERROR`; both use the standard `{ "error": { "code", "message" } }` body with no stack trace or HTML. | NFR-05 |
+| AC-01.19 (v1.5) | A login `email` that contains a NUL character (`\u0000`) returns `401 INVALID_CREDENTIALS` with the same message as a wrong password, not `500`; the email never reaches the database query. | NFR-05 (UAT X-03, Issue #74) |
 | AC-01.12 | The login form renders email and password fields and a submit button. | FR-01 |
 | AC-01.13 | A `401` from the server shows the server's message verbatim (no UI paraphrasing). | NFR-05 |
 | AC-01.14 | A successful login shows the signed-in email, role and a Logout button. | FR-01, FR-02 |
@@ -122,6 +123,7 @@ using bcrypt) instead of relying on the seed script. The seed script itself is c
 | TEST-01.9 | AC-01.9 | request the manager-only test route with no cookie | 401, code `UNAUTHENTICATED` |
 | TEST-01.10 | AC-01.10 | login (cookie A), login again presenting cookie A (cookie B), then `GET /auth/me` with A and with B | cookie B differs from A; `/auth/me` with A is 401; with B is 200 |
 | TEST-01.11 | AC-01.11 | (a) `POST /auth/login` with the raw malformed JSON body `{bad`; (b) request the throwaway error-handler test route, which calls `next(err)` with a plain `Error` | (a) 400, code `VALIDATION_ERROR`; (b) 500, code `INTERNAL_ERROR`; both bodies are `{ "error": { "code", "message" } }` with no stack trace or HTML |
+| TEST-01.19 | AC-01.19 | `POST /auth/login` with email `"test-manager\u0000@example.com"` and the correct Manager password | 401, code `INVALID_CREDENTIALS`, same message as TEST-01.2a; the server still answers a later valid login with 200 |
 
 ### 5.2 Frontend tests
 
@@ -159,3 +161,4 @@ mocked per test.
 | 1.2 | 2026-11-06 | Added AC-01.11/TEST-01.11 (malformed JSON and unexpected errors use the standard error body with an `INTERNAL_ERROR` code); clarified TEST-01.3 to capture and replay the exact login cookie; stated the 8-hour session lifetime (cookie `maxAge` and store TTL) | PR #9 review |
 | 1.3 | 2026-11-07 | Added AC-01.12 to AC-01.18 and TEST-01.12 to TEST-01.18 (§5.2, frontend component tests): form fields/button, verbatim 401 message, signed-in view, logout, GET /auth/me on load, loading/error states, disabled submit button while in flight | login-screen PR review |
 | 1.4 | 2026-11-07 | Status set to implemented; Definition of done checked against the merged PRs and saved evidence (no change to behaviour, AC or tests) | Part B/D, Sprint 1 close-out |
+| 1.5 | 2026-12-11 | AC-01.19 and TEST-01.19: a NUL character in the login email returns 401 `INVALID_CREDENTIALS` instead of 500. No other AC or test changed | UAT finding X-03, Issue #74 (triage plan, 2026-11-27) |

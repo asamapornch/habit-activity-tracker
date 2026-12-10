@@ -126,6 +126,7 @@ verbatim (AC-02.17).
 | AC-02.25 | A Participant `POST` or `PUT` with `backdateDays` receives 403 and nothing is stored or changed. | BR-06, D-12 |
 | AC-02.26 | The create and edit forms have a "Back-dating limit (days)" field: empty sends `backdateDays: null`, a number is sent as a JSON integer, and the edit form is pre-filled with the current limit. | FR-03, FR-04, D-12 |
 | AC-02.27 | The list shows "back-dating N days" for a template with a limit and nothing extra for a template without one. | FR-05, D-12 |
+| AC-02.28 (v1.8) | A `name` or `unit` that contains a NUL character (`\u0000`) on `POST` or `PUT` returns `400 VALIDATION_ERROR` and nothing is stored or changed, not `500`. | NFR-05 (UAT X-03, Issue #74) |
 
 ## 5. Software test specification (STS)
 
@@ -176,6 +177,9 @@ every test.
 | TEST-02.24 | AC-02.24 | Manager creates through `POST /templates` one template with `backdateDays` 7 and one without the key (201 each); Manager and Participant `GET /templates` | 200 for each; the first has `backdateDays` 7, the second `null` |
 | TEST-02.25a | AC-02.25 | Participant `POST /templates` with a valid body plus `backdateDays: 7` | 403 `FORBIDDEN`; template table empty |
 | TEST-02.25b | AC-02.25 | Manager creates without a limit; Participant `PUT` it with `backdateDays: 1` | 403 `FORBIDDEN`; `GET /templates` shows `backdateDays` still `null` |
+| TEST-02.28a | AC-02.28 | Manager `POST` with name `"Run\u0000ning"` | 400 `VALIDATION_ERROR`; template table empty |
+| TEST-02.28b | AC-02.28 | Manager creates `VALID_TEMPLATE`; `PUT` it with name `"Run\u0000ning"` | 400 `VALIDATION_ERROR`; `GET /templates` still shows name `"Running"` |
+| TEST-02.28c | AC-02.28 | Manager creates `VALID_TEMPLATE`; `PUT` it with unit `"k\u0000m"` | 400 `VALIDATION_ERROR`; `GET /templates` still shows unit `"km"` |
 
 ### 5.2 Frontend tests
 
@@ -243,3 +247,4 @@ assertion on a status or a value. On the pre-change code `5d0e4ba`:
 | 1.5 | 2026-11-07 | Status set to implemented; Definition of done checked against the merged PRs and saved evidence (no change to behaviour, AC or tests) | Part B/D, Sprint 1 close-out |
 | 1.6 | 2026-11-26 | Optional `backdateDays` (0 to 30 or `null`) on create, update and list; nullable column migration; form field and list text; AC-02.21 to AC-02.27, TEST-02.21a to TEST-02.27. Existing AC and tests unchanged | Lab 7 change request, Issue #65 (SRS v1.2, D-12) |
 | 1.7 | 2026-11-26 | Expected red vs control list for the new tests (§5.2): TEST-02.22a and 02.25a are controls; the Definition of done matches it. New tests create templates with a limit through the API and read `backdateDays` from responses. TEST-02.22b also sends -1 and 2.5 on `PUT` | PR #69 review |
+| 1.8 | 2026-12-11 | AC-02.28 and TEST-02.28a to 02.28c: a NUL character in `name` or `unit` returns 400 `VALIDATION_ERROR` instead of 500. Existing AC and tests unchanged | UAT finding X-03, Issue #74 (triage plan, 2026-11-27) |
