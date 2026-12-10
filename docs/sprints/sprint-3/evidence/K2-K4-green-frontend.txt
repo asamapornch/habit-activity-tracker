@@ -1,0 +1,57 @@
+# K-2, K-3, K-4 and "1 day" GREEN (frontend)
+# Tested commit: 3bb2757 (fix/k2-k4-goal-ui, fix 7dbb7a2 + Status rows)
+# Run at: 2026-12-11 02:04 +0700; Node v26.13.1; Postgres 16 (docker compose db) for the backend run
+# Command: cd frontend && npx vitest run src/GoalDetail.test.tsx src/Goals.test.tsx --reporter=verbose
+# Expected (F-08 v1.9, F-06 v1.8): TEST-08.17, TEST-08.18, TEST-06.27 and TEST-08.10b green; every other test unchanged and green.
+
+
+ RUN  v5.1.0 <repo>/frontend
+
+ ✓ src/GoalDetail.test.tsx > AC-04.18 history and progress > TEST-04.18a shows the history in date order and the progress from the server 46ms
+ ✓ src/GoalDetail.test.tsx > AC-04.18 history and progress > TEST-04.18b (a) shows a loading message while pending; (b) an error message if GET entries fails 9ms
+ ✓ src/GoalDetail.test.tsx > AC-04.19 empty history > TEST-04.19 shows an empty-history message and 0% 5ms
+ ✓ src/Goals.test.tsx > AC-03.15 goal list > TEST-03.15a shows a loading message, then the Participant's goals with template, target and dates 24ms
+ ✓ src/Goals.test.tsx > AC-03.15 goal list > TEST-03.15b shows an error message if GET /goals fails, not endless loading 18ms
+ ✓ src/Goals.test.tsx > AC-03.16 Participant-only section > TEST-03.16 a Participant sees the Goals section; a Manager does not and never calls GET /goals 22ms
+ ✓ src/GoalDetail.test.tsx > AC-04.20 record flow > TEST-04.20a prefills today, sends a numeric value, inserts by date and refreshes progress from the server 81ms
+ ✓ src/GoalDetail.test.tsx > AC-04.20 record flow > TEST-04.20c a saved entry stays saved when only the progress refresh fails 55ms
+ ✓ src/Goals.test.tsx > AC-03.17 create flow > TEST-03.17 sends POST /goals with numeric templateId and dailyTarget and date strings; the goal appears 94ms
+ ✓ src/Goals.test.tsx > AC-03.18 server errors > TEST-03.18a shows a 409 overlap message verbatim and keeps what was typed 78ms
+ ✓ src/GoalDetail.test.tsx > AC-04.20 record flow > TEST-04.20b Open on a goal shows its goal screen and Back returns to the goal list 26ms
+ ✓ src/GoalDetail.test.tsx > AC-04.21 server errors > TEST-04.21a shows a 409 duplicate message verbatim, keeps the form and leaves the history unchanged 49ms
+ ✓ src/GoalDetail.test.tsx > AC-04.21 server errors > TEST-04.21b shows a 400 future-date message verbatim and keeps the form 45ms
+ ✓ src/Goals.test.tsx > AC-03.18 server errors > TEST-03.18b shows a 400 range message verbatim, keeps the target and adds no goal 75ms
+ ✓ src/Goals.test.tsx > AC-03.19 session expiry > TEST-03.19 rendered through App, a 401 from GET /goals shows the login form 4ms
+ ✓ src/GoalDetail.test.tsx > AC-04.22 session expiry > TEST-04.22 rendered through App, a 401 from GET progress shows the login form 15ms
+ ✓ src/GoalDetail.test.tsx > AC-04.23 in-flight submit > TEST-04.23 disables the record button while POST entries is in flight 49ms
+ ✓ src/GoalDetail.test.tsx > AC-06.14 revise form prefilled (TEST-06.15) > TEST-06.15 opens a form prefilled with the currently effective dailyTarget and endDate 15ms
+ ✓ src/Goals.test.tsx > AC-03.20 in-flight submit > TEST-03.20 disables the create button while POST /goals is in flight 74ms
+ ✓ src/Goals.test.tsx > AC-06.26 goal list after a revision (TEST-06.27, K-3) > TEST-06.27 Back to goals shows the revised target and end date without another GET /goals 73ms
+ ✓ src/GoalDetail.test.tsx > AC-06.15 revise sends only the changed field (TEST-06.16) > TEST-06.16a changing only the target sends { dailyTarget } alone and updates the screen 35ms
+ ✓ src/GoalDetail.test.tsx > AC-06.15 revise sends only the changed field (TEST-06.16) > TEST-06.16b changing only the end date sends { endDate } alone and updates the screen 46ms
+ ✓ src/GoalDetail.test.tsx > AC-06.16 revise server error (TEST-06.17) > TEST-06.17 shows the server's message verbatim and keeps the form open with what was typed 33ms
+ ✓ src/GoalDetail.test.tsx > AC-06.17 in-flight revise submit (TEST-06.18) > TEST-06.18 disables the Save button while PATCH is in flight 32ms
+ ✓ src/GoalDetail.test.tsx > AC-06.18 revise session expiry (TEST-06.19) > TEST-06.19 rendered through App, a 401 from PATCH returns to the login form 38ms
+ ✓ src/GoalDetail.test.tsx > AC-06.19 revise control visibility (TEST-06.20) > TEST-06.20 a Participant opening a goal sees Revise goal; a Manager never calls GET /goals at all 16ms
+ ✓ src/GoalDetail.test.tsx > AC-08.10 summary panel (TEST-08.10) > TEST-08.10a shows a loading message first, then both windows' figures 6ms
+ ✓ src/GoalDetail.test.tsx > AC-08.10 summary panel (TEST-08.10) > TEST-08.10b (also AC-08.13, AC-08.19) an error fetching the summary stays in the panel, no alert, not a stuck loading state 5ms
+ ✓ src/GoalDetail.test.tsx > AC-08.11 window date-range labels (TEST-08.11) > TEST-08.11 each window shows its start-to-end date range 2ms
+ ✓ src/GoalDetail.test.tsx > AC-08.12 empty window (TEST-08.12) > TEST-08.12 a window with daysRecorded 0 shows an explicit empty message 3ms
+ ✓ src/GoalDetail.test.tsx > AC-08.13 summary session expiry (TEST-08.13) > TEST-08.13 rendered through App, a 401 from GET summary returns to the login form 11ms
+ ✓ src/GoalDetail.test.tsx > AC-08.14 summary panel visibility (TEST-08.14) > TEST-08.14 a Participant opening a goal sees the summary panel; a Manager has no path to it 14ms
+ ✓ src/GoalDetail.test.tsx > AC-08.15 summary refetch after a revision (TEST-08.15) > TEST-08.15 a successful revision triggers a second GET summary 32ms
+ ✓ src/GoalDetail.test.tsx > AC-08.17 summary refetch after an entry is recorded (TEST-08.17, K-2) > TEST-08.17 recording an entry triggers a second GET summary and shows the new figures 49ms
+ ✓ src/GoalDetail.test.tsx > AC-08.18 singular day count (TEST-08.18) > TEST-08.18 a window with daysRecorded 1 says "1 day recorded", other counts stay plural 5ms
+
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+   Start at  02:04:49
+   Duration  1.37s (tests 54%, environment 34%, setup 6%, import 5%, transform 1%)
+
+
+# Full frontend suite:
+ Test Files  6 passed (6)
+      Tests  76 passed (76)
+# Full backend suite (no backend change in this PR):
+ Test Files  20 passed (20)
+      Tests  289 passed (289)
