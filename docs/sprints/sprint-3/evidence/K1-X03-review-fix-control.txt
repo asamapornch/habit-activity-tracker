@@ -1,0 +1,63 @@
+# TEST-02.28d control (asamapornch review on #104, finding 2)
+# Tested commit: 02ee71c (test added after the fix d3f84d6)
+# Run at: 2026-12-11 01:52 +0700; Node v26.13.1; Postgres 16 (docker compose db)
+# Command: cd backend && npx vitest run tests/templates.test.ts --reporter=verbose -t "TEST-02.28"
+# Control: passes on its first run (the fix is already in). Not empty: with the NUL check removed from parseTemplateInput locally (not committed) it fails with "expected 500 to be 400".
+# Full backend suite on the same commit: Tests  289 passed (289). Frontend unchanged: 73 passed (73).
+
+
+ RUN  v5.1.0 <repo>/backend
+
+ ↓ tests/templates.test.ts > POST /templates > TEST-02.1a creates a template and returns it with createdById equal to the Manager's id
+ ↓ tests/templates.test.ts > POST /templates > TEST-02.1b trims name and unit and stores the trimmed value
+ ↓ tests/templates.test.ts > POST /templates > TEST-02.2 rejects a Participant with 403 and stores nothing
+ ↓ tests/templates.test.ts > AC-02.3 anonymous access > TEST-02.3a GET /templates with no cookie returns 401 UNAUTHENTICATED
+ ↓ tests/templates.test.ts > AC-02.3 anonymous access > TEST-02.3b POST /templates with no cookie returns 401
+ ↓ tests/templates.test.ts > AC-02.3 anonymous access > TEST-02.3c PUT /templates/1 with no cookie returns 401
+ ↓ tests/templates.test.ts > AC-02.4 min/max ordering > TEST-02.4a rejects minValue equal to maxValue on create
+ ↓ tests/templates.test.ts > AC-02.4 min/max ordering > TEST-02.4b rejects minValue greater than maxValue on create
+ ↓ tests/templates.test.ts > AC-02.4 min/max ordering > TEST-02.4c rejects minValue greater than maxValue on update, leaving the template unchanged
+ ↓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5a rejects an empty body and stores nothing
+ ↓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5b rejects a whitespace-only name
+ ↓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5c rejects a non-numeric minValue
+ ↓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5d rejects a maxValue with more than two decimals
+ ↓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5e rejects an unknown field
+ ↓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5f rejects a name longer than 100 characters after trimming
+ ↓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5g rejects a unit longer than 20 characters after trimming
+ ↓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5h rejects a numeric string for minValue
+ ↓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5i rejects a maxValue outside the allowed range
+ ↓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5j accepts a negative minValue
+ ↓ tests/templates.test.ts > PUT /templates/:id > TEST-02.6a updates a template, keeps createdById, and GET reflects the change
+ ↓ tests/templates.test.ts > PUT /templates/:id > TEST-02.6b allows a different Manager to update, and createdById stays the original Manager's id
+ ↓ tests/templates.test.ts > PUT /templates/:id > TEST-02.7 rejects a Participant with 403 and leaves the template unchanged
+ ↓ tests/templates.test.ts > PUT /templates/:id > TEST-02.8a returns 404 NOT_FOUND for a Manager updating a missing id
+ ↓ tests/templates.test.ts > PUT /templates/:id > TEST-02.8b returns 400 for a non-integer id
+ ↓ tests/templates.test.ts > PUT /templates/:id > TEST-02.8c returns 403 (not 404) for a Participant updating a missing id
+ ↓ tests/templates.test.ts > PUT /templates/:id > TEST-02.8d returns 400 VALIDATION_ERROR, not 500, for an id beyond Postgres's int4 range
+ ↓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > accepts a 100-character name (boundary)
+ ↓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > rejects a 99,000-character name with 400 VALIDATION_ERROR (body under the 100 kB limit)
+ ↓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > rejects a 102,000-character name with 400 VALIDATION_ERROR (body still under the 100 kB limit)
+ ↓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > POST /templates with a 110,000-character name returns 400 VALIDATION_ERROR, not 500 (body over the 100 kB limit)
+ ↓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > PUT /templates/:id with a 110,000-character name returns 400 VALIDATION_ERROR, not 500, and leaves the template unchanged
+ ↓ tests/templates.test.ts > GET /templates > TEST-02.9a returns both templates to a Manager, ordered by id ascending
+ ↓ tests/templates.test.ts > GET /templates > TEST-02.9b returns both templates to a Participant
+ ↓ tests/templates.test.ts > Lab 7 back-dating limit: create (AC-02.21) > TEST-02.21a creates a template with backdateDays 7 and GET shows 7
+ ↓ tests/templates.test.ts > Lab 7 back-dating limit: create (AC-02.21) > TEST-02.21b accepts the limits 0 and 30
+ ↓ tests/templates.test.ts > Lab 7 back-dating limit: create (AC-02.21) > TEST-02.21c stores null when the key is left out or sent as null
+ ↓ tests/templates.test.ts > Lab 7 back-dating limit: invalid values (AC-02.22) > TEST-02.22a rejects -1, 31, 2.5, "7" and true on POST and stores nothing
+ ↓ tests/templates.test.ts > Lab 7 back-dating limit: invalid values (AC-02.22) > TEST-02.22b rejects -1, 31, 2.5 and "7" on PUT and leaves the limit at 7
+ ↓ tests/templates.test.ts > Lab 7 back-dating limit: update (AC-02.23) > TEST-02.23a changes the limit from 7 to 3, keeps createdById, and GET shows 3
+ ↓ tests/templates.test.ts > Lab 7 back-dating limit: update (AC-02.23) > TEST-02.23b clears the limit with a PUT without the key and with backdateDays null
+ ↓ tests/templates.test.ts > Lab 7 back-dating limit: list (AC-02.24) > TEST-02.24 returns backdateDays for every template to a Manager and a Participant
+ ↓ tests/templates.test.ts > Lab 7 back-dating limit: Manager only (AC-02.25) > TEST-02.25a rejects a Participant POST with backdateDays with 403 and stores nothing
+ ↓ tests/templates.test.ts > Lab 7 back-dating limit: Manager only (AC-02.25) > TEST-02.25b rejects a Participant PUT with backdateDays with 403 and the limit stays null
+ ✓ tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28a rejects a POST with NUL in the name with 400 and stores nothing 335ms
+ ✓ tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28b rejects a PUT with NUL in the name with 400 and the name stays 262ms
+ ✓ tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28c rejects a PUT with NUL in the unit with 400 and the unit stays 254ms
+ ✓ tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28d (control) rejects a POST with NUL in the unit with 400 and stores nothing 253ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 43 skipped (47)
+   Start at  01:50:32
+   Duration  1.48s (tests 82%, import 12%, transform 3%, setup 3%)
+
