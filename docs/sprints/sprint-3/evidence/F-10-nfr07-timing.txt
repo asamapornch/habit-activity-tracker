@@ -83,3 +83,10 @@ NFR-07 /goals/3011/summary: 8.9 ms (budget 500 ms)
       Tests  297 passed (297)
  Test Files  6 passed (6)
       Tests  76 passed (76)
+
+## 4. CI run on the PR head (GitHub Actions, ubuntu runner)
+# Run 48628783606 (test-and-docker, success) on 60c391a: https://github.com/asamapornch/habit-activity-tracker/actions/runs/48628783606
+# Lines copied from the job log (gh run view 48628783606 --log):
+NFR-07 /goals/288/progress: 12.0 ms (budget 500 ms)
+NFR-07 /goals/289/streaks: 10.9 ms (budget 500 ms)
+NFR-07 /goals/290/summary: 9.6 ms (budget 500 ms)
