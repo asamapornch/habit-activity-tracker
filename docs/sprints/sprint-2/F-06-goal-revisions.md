@@ -9,7 +9,7 @@
 | Needed by | F-07 (streaks), F-08 (progress summaries) — both read "the target in effect per day" defined here |
 | Owner | asamapornch (implementation, PR #84) |
 | Reviewer | warunwora (contract PR #76 and implementation PR #84) |
-| Status | **Implemented and merged: AC-06.1 to AC-06.25 green, PR #84 merged to `sprint-1-staging` (`418e2af`, 2026-11-28). D-13, D-14, D-15 and D-24 settled (v1.5).** |
+| Status | **Implemented and merged: AC-06.1 to AC-06.25 green, PR #84 merged to `sprint-1-staging` (`418e2af`, 2026-11-28). D-13, D-14, D-15 and D-24 settled (v1.5).** v1.8: AC-06.26 (K-3) implemented in PR #105. |
 
 ## 1. Purpose
 
@@ -398,4 +398,4 @@ Test IDs start at TEST-06.15 (TEST-06.14 is already used by the backend unit tes
 | 1.5 | 2026-11-28 | D-13, D-14, D-15 and D-24 settled: warunwora accepted all four as written on #76; "(proposed, needs review)" removed from the header, §2 steps 5 and 7, §2.5, §3.1, AC-06.12, AC-06.25 and TEST-06.14; §6 item checked. §3.4 last sentence corrected: since v1.4 the `endDate` side of `effectiveOn` is also read by D-24, the entry date range, both BR-04 overlap call sites and the progress and F-07/F-08 `lastDay`. No behaviour, AC or test change. | Re-review by warunwora on #76 (2026-11-28) |
 | 1.6 | 2026-11-28 | Status only: PR #84 merged to `sprint-1-staging`. No behaviour, AC or test change. | Combined Sprint 2/3 docs update after the merges |
 | 1.7 | 2026-11-28 | Definition of done: the v1.4 red/green items, the PR item (#76 and #84 approved and merged) and the failed/skipped item are ticked with their evidence. No behaviour, AC or test change. | Owner check on #97 |
-| 1.8 | 2026-12-11 | Known issue K-3: AC-06.26 and TEST-06.27, the goal list shows the revised target and end date after "Back to goals". §3.3 says so. Existing AC and tests unchanged | Known issue K-3 (`docs/traceability.md` §6), Final Delivery |
+| 1.8 | 2026-12-11 | Known issue K-3: AC-06.26 and TEST-06.27, the goal list shows the revised target and end date after "Back to goals". §3.3 and the Status row say so. Existing AC and tests unchanged | Known issue K-3 (`docs/traceability.md` §6), Final Delivery |
