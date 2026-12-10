@@ -1,0 +1,82 @@
+# K-1 and X-03 GREEN (backend)
+# Tested commit: d3f84d6 (fix/k1-x03-api-errors, fix applied)
+# Run at: 2026-12-11 01:45 +0700; Node v26.13.1; Postgres 16 (docker compose db)
+# Command: cd backend && npx vitest run tests/staticFrontend.test.ts tests/auth.test.ts tests/templates.test.ts --reporter=verbose
+# Full suites on the same commit: backend Tests  288 passed (288); frontend Tests  73 passed (73).
+
+
+ RUN  v5.1.0 <repo>/backend
+
+ ✓ tests/templates.test.ts > POST /templates > TEST-02.1a creates a template and returns it with createdById equal to the Manager's id 331ms
+ ✓ tests/templates.test.ts > POST /templates > TEST-02.1b trims name and unit and stores the trimmed value 277ms
+ ✓ tests/templates.test.ts > POST /templates > TEST-02.2 rejects a Participant with 403 and stores nothing 266ms
+ ✓ tests/templates.test.ts > AC-02.3 anonymous access > TEST-02.3a GET /templates with no cookie returns 401 UNAUTHENTICATED 260ms
+ ✓ tests/templates.test.ts > AC-02.3 anonymous access > TEST-02.3b POST /templates with no cookie returns 401 257ms
+ ✓ tests/templates.test.ts > AC-02.3 anonymous access > TEST-02.3c PUT /templates/1 with no cookie returns 401 264ms
+ ✓ tests/templates.test.ts > AC-02.4 min/max ordering > TEST-02.4a rejects minValue equal to maxValue on create 261ms
+ ✓ tests/templates.test.ts > AC-02.4 min/max ordering > TEST-02.4b rejects minValue greater than maxValue on create 255ms
+ ✓ tests/templates.test.ts > AC-02.4 min/max ordering > TEST-02.4c rejects minValue greater than maxValue on update, leaving the template unchanged 264ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5a rejects an empty body and stores nothing 259ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5b rejects a whitespace-only name 255ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5c rejects a non-numeric minValue 269ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5d rejects a maxValue with more than two decimals 270ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5e rejects an unknown field 256ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5f rejects a name longer than 100 characters after trimming 254ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5g rejects a unit longer than 20 characters after trimming 258ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5h rejects a numeric string for minValue 255ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5i rejects a maxValue outside the allowed range 266ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5j accepts a negative minValue 270ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.6a updates a template, keeps createdById, and GET reflects the change 292ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.6b allows a different Manager to update, and createdById stays the original Manager's id 385ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.7 rejects a Participant with 403 and leaves the template unchanged 257ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.8a returns 404 NOT_FOUND for a Manager updating a missing id 256ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.8b returns 400 for a non-integer id 259ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.8c returns 403 (not 404) for a Participant updating a missing id 269ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.8d returns 400 VALIDATION_ERROR, not 500, for an id beyond Postgres's int4 range 258ms
+ ✓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > accepts a 100-character name (boundary) 256ms
+ ✓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > rejects a 99,000-character name with 400 VALIDATION_ERROR (body under the 100 kB limit) 256ms
+ ✓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > rejects a 102,000-character name with 400 VALIDATION_ERROR (body still under the 100 kB limit) 257ms
+ ✓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > POST /templates with a 110,000-character name returns 400 VALIDATION_ERROR, not 500 (body over the 100 kB limit) 255ms
+ ✓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > PUT /templates/:id with a 110,000-character name returns 400 VALIDATION_ERROR, not 500, and leaves the template unchanged 260ms
+ ✓ tests/templates.test.ts > GET /templates > TEST-02.9a returns both templates to a Manager, ordered by id ascending 270ms
+ ✓ tests/templates.test.ts > GET /templates > TEST-02.9b returns both templates to a Participant 266ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: create (AC-02.21) > TEST-02.21a creates a template with backdateDays 7 and GET shows 7 265ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: create (AC-02.21) > TEST-02.21b accepts the limits 0 and 30 312ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: create (AC-02.21) > TEST-02.21c stores null when the key is left out or sent as null 289ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: invalid values (AC-02.22) > TEST-02.22a rejects -1, 31, 2.5, "7" and true on POST and stores nothing 274ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: invalid values (AC-02.22) > TEST-02.22b rejects -1, 31, 2.5 and "7" on PUT and leaves the limit at 7 272ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: update (AC-02.23) > TEST-02.23a changes the limit from 7 to 3, keeps createdById, and GET shows 3 269ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: update (AC-02.23) > TEST-02.23b clears the limit with a PUT without the key and with backdateDays null 289ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: list (AC-02.24) > TEST-02.24 returns backdateDays for every template to a Manager and a Participant 279ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: Manager only (AC-02.25) > TEST-02.25a rejects a Participant POST with backdateDays with 403 and stores nothing 260ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: Manager only (AC-02.25) > TEST-02.25b rejects a Participant PUT with backdateDays with 403 and the limit stays null 267ms
+ ✓ tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28a rejects a POST with NUL in the name with 400 and stores nothing 259ms
+ ✓ tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28b rejects a PUT with NUL in the name with 400 and the name stays 262ms
+ ✓ tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28c rejects a PUT with NUL in the unit with 400 and the unit stays 260ms
+ ✓ tests/auth.test.ts > POST /auth/login > TEST-01.1 logs in with correct credentials, returns id/email/role, and sets an HttpOnly SameSite=Lax cookie 243ms
+ ✓ tests/auth.test.ts > POST /auth/login > TEST-01.2a returns 401 INVALID_CREDENTIALS for a wrong password 190ms
+ ✓ tests/auth.test.ts > POST /auth/login > TEST-01.2b returns the same 401 code and message for an unknown email 262ms
+ ✓ tests/auth.test.ts > POST /auth/login > TEST-01.7a returns 400 VALIDATION_ERROR for an empty body 137ms
+ ✓ tests/auth.test.ts > POST /auth/login > TEST-01.7b returns 400 for non-string fields and the server still answers a later request 133ms
+ ✓ tests/auth.test.ts > POST /auth/logout > TEST-01.3 invalidates the session so the exact captured login cookie later gets 401 from /auth/me 200ms
+ ✓ tests/auth.test.ts > requireAuth / requireRole middleware > TEST-01.4 rejects a protected route with no session (401 UNAUTHENTICATED) 125ms
+ ✓ tests/auth.test.ts > requireAuth / requireRole middleware > TEST-01.5a rejects a Participant on a manager-only route (403 FORBIDDEN) 201ms
+ ✓ tests/auth.test.ts > requireAuth / requireRole middleware > TEST-01.5b allows a Manager on a manager-only route 196ms
+ ✓ tests/auth.test.ts > requireAuth / requireRole middleware > TEST-01.9 rejects an anonymous request to a manager-only route with 401, not 403 127ms
+ ✓ tests/auth.test.ts > password storage > TEST-01.6 stores a bcrypt hash that differs from the plaintext and verifies with bcrypt 186ms
+ ✓ tests/auth.test.ts > GET /auth/me > TEST-01.8 returns the same identity as login, with no passwordHash 198ms
+ ✓ tests/auth.test.ts > session regeneration > TEST-01.10 issues a new session id on re-login and invalidates the old cookie 269ms
+ ✓ tests/auth.test.ts > error handling > TEST-01.11a returns 400 VALIDATION_ERROR for a malformed JSON body, with no stack trace or HTML 136ms
+ ✓ tests/auth.test.ts > error handling > TEST-01.11b returns 500 INTERNAL_ERROR for an unexpected server error, with no stack trace or HTML 144ms
+ ✓ tests/auth.test.ts > NUL character in the login email (AC-01.19, Issue #74) > TEST-01.19 returns 401 INVALID_CREDENTIALS, not 500, and the server keeps answering 312ms
+ ✓ tests/staticFrontend.test.ts > mountFrontend > serves index.html for an unknown, non-API client path 40ms
+ ✓ tests/staticFrontend.test.ts > mountFrontend > still lets a registered API route answer normally 7ms
+ ✓ tests/staticFrontend.test.ts > mountFrontend > returns the API's own JSON 404, not index.html, for an unmatched path under a known API prefix 5ms
+ ✓ tests/staticFrontend.test.ts > mountFrontend > is a no-op (existing behaviour unchanged) when the dist directory has no build 5ms
+ ✓ tests/staticFrontend.test.ts > mountFrontend > TEST-09.21 returns the API's JSON 404, not index.html, for an unknown /reminders path 3ms
+
+ Test Files  3 passed (3)
+      Tests  67 passed (67)
+   Start at  01:43:04
+   Duration  16.37s (tests 97%, import 2%)
+
