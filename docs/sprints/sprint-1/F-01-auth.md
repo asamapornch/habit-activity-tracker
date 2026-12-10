@@ -9,7 +9,7 @@
 | Needed by | F-02, F-03, F-04, F-05 |
 | Owner | Student 1 |
 | Reviewer | Student 2 |
-| Status | Implemented and merged into `sprint-1-staging` (PR #5, #9, #19) |
+| Status | Implemented and merged into `sprint-1-staging` (PR #5, #9, #19). v1.5: AC-01.19 (UAT X-03, Issue #74) implemented in PR #104 |
 
 ## 1. Purpose
 

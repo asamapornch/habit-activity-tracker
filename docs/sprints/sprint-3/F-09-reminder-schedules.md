@@ -9,7 +9,7 @@
 | Needed by | — |
 | Owner | warunwora (Student 2) |
 | Reviewer | asamapornch (Student 1) |
-| Status | **v1.5: Implemented on `feature/f09-reminder-schedules` (Issue #82): migration, API Slice 1 and 2, Reminder and Upcoming reminders panels. 23 backend and 9 UI tests red, then green, plus 2 UI controls (TEST-09.20a/b); evidence in `docs/sprints/sprint-3/evidence/F-09-*`. PR #86 approved by asamapornch and merged to `sprint-1-staging` (`3653773`, 2026-11-28).** |
+| Status | **v1.5: Implemented on `feature/f09-reminder-schedules` (Issue #82): migration, API Slice 1 and 2, Reminder and Upcoming reminders panels. 23 backend and 9 UI tests red, then green, plus 2 UI controls (TEST-09.20a/b); evidence in `docs/sprints/sprint-3/evidence/F-09-*`. PR #86 approved by asamapornch and merged to `sprint-1-staging` (`3653773`, 2026-11-28).** v1.6: AC-09.21 (K-1) implemented in PR #104. |
 
 ## 1. Purpose
 
