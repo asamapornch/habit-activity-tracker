@@ -137,9 +137,36 @@ database before every test; spec files run one at a time (`fileParallelism: fals
 share that one database. `frontend`'s suite runs once (Vitest + React Testing Library) with `fetch`
 mocked — it needs no backend or database running.
 
-**Expected result on `sprint-1-staging` right now:** the whole backend suite passes (152 tests,
-including all 23 F-05 access-control tests), and the whole frontend suite passes. Any failing test is
-a real regression.
+**Expected result on `sprint-1-staging` right now (`dc65d4c`, 2026-12-11):** the backend suite passes
+with 297 tests in 21 files (including the 27 F-05 access-control tests and the 4 F-10 NFR-07 timing
+tests in `backend/tests/performance.test.ts`), and the frontend suite passes with 76 tests in 6 files.
+No test is skipped. Any failing test is a real regression.
+
+The NFR-07 timing tests print one line per endpoint, for example
+`NFR-07 /goals/1/progress: 11.1 ms (budget 500 ms)`, so the measured time is visible in the normal
+`npm test` output and in the CI log.
+
+## 8. Deploy
+
+Merging a release PR from `sprint-1-staging` into `main` runs the `Deploy demo` workflow
+(`.github/workflows/deploy.yml`):
+
+1. `test-and-docker` (the same job as `ci-docker.yml`): backend and frontend tests, then the Docker
+   image build.
+2. The image is pushed with the full commit SHA as its tag.
+3. `deploy/release.sh` resolves the image to its `@sha256` digest, runs the migration job
+   (`prisma migrate deploy`), then updates the Cloud Run service. If the migration fails, the service
+   is not updated.
+4. `deploy/smoke_test.py` checks `/health`, `/ready`, the frontend and the API 404 on the new
+   revision. Login checks run only when `SMOKE_EMAIL` and `SMOKE_PASSWORD` are set in the repository
+   settings; Sprint 2/3 checks only with `SMOKE_D2=1`.
+
+A rollback is a manual run of `Deploy demo` (Actions → Run workflow) with `image_tag` set to an earlier
+full 40-character commit SHA: tests are skipped and `release.sh` updates the service image only, with
+no migration and no seed. The first manual deploy, resource names and the
+Cloud Run environment variables are in `docs/labs/lab-05/deployment.md`. The demo database is Cloud
+SQL, so data survives a restart or a new revision. Test accounts are handed over privately, never in
+Git.
 
 ## Branching & PR workflow
 

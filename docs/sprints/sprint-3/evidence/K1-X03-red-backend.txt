@@ -1,0 +1,186 @@
+# K-1 and X-03 RED (backend)
+# Tested commit: 17827da (fix/k1-x03-api-errors, tests only; no fix yet)
+# Run at: 2026-12-11 01:42 +0700; Node v26.13.1; Postgres 16 (docker compose db)
+# Command: cd backend && npx vitest run tests/staticFrontend.test.ts tests/auth.test.ts tests/templates.test.ts --reporter=verbose
+# Expected (F-09 v1.6, F-01 v1.5, F-02 v1.8): the 5 new tests red on assertions (200 index.html instead of 404; 500 instead of 401/400). No control.
+# Full backend suite on the same commit: Tests  5 failed | 283 passed (288). Only these 5 fail.
+
+
+ RUN  v5.1.0 <repo>/backend
+
+ ✓ tests/staticFrontend.test.ts > mountFrontend > serves index.html for an unknown, non-API client path 54ms
+ ✓ tests/staticFrontend.test.ts > mountFrontend > still lets a registered API route answer normally 7ms
+ ✓ tests/staticFrontend.test.ts > mountFrontend > returns the API's own JSON 404, not index.html, for an unmatched path under a known API prefix 6ms
+ ✓ tests/staticFrontend.test.ts > mountFrontend > is a no-op (existing behaviour unchanged) when the dist directory has no build 5ms
+ × tests/staticFrontend.test.ts > mountFrontend > TEST-09.21 returns the API's JSON 404, not index.html, for an unknown /reminders path 7ms
+   → expected 200 to be 404 // Object.is equality
+ ✓ tests/auth.test.ts > POST /auth/login > TEST-01.1 logs in with correct credentials, returns id/email/role, and sets an HttpOnly SameSite=Lax cookie 300ms
+ ✓ tests/auth.test.ts > POST /auth/login > TEST-01.2a returns 401 INVALID_CREDENTIALS for a wrong password 249ms
+ ✓ tests/auth.test.ts > POST /auth/login > TEST-01.2b returns the same 401 code and message for an unknown email 263ms
+ ✓ tests/auth.test.ts > POST /auth/login > TEST-01.7a returns 400 VALIDATION_ERROR for an empty body 134ms
+ ✓ tests/auth.test.ts > POST /auth/login > TEST-01.7b returns 400 for non-string fields and the server still answers a later request 136ms
+ ✓ tests/auth.test.ts > POST /auth/logout > TEST-01.3 invalidates the session so the exact captured login cookie later gets 401 from /auth/me 214ms
+ ✓ tests/auth.test.ts > requireAuth / requireRole middleware > TEST-01.4 rejects a protected route with no session (401 UNAUTHENTICATED) 133ms
+ ✓ tests/auth.test.ts > requireAuth / requireRole middleware > TEST-01.5a rejects a Participant on a manager-only route (403 FORBIDDEN) 207ms
+ ✓ tests/auth.test.ts > requireAuth / requireRole middleware > TEST-01.5b allows a Manager on a manager-only route 212ms
+ ✓ tests/auth.test.ts > requireAuth / requireRole middleware > TEST-01.9 rejects an anonymous request to a manager-only route with 401, not 403 136ms
+ ✓ tests/auth.test.ts > password storage > TEST-01.6 stores a bcrypt hash that differs from the plaintext and verifies with bcrypt 200ms
+ ✓ tests/auth.test.ts > GET /auth/me > TEST-01.8 returns the same identity as login, with no passwordHash 215ms
+ ✓ tests/auth.test.ts > session regeneration > TEST-01.10 issues a new session id on re-login and invalidates the old cookie 281ms
+ ✓ tests/auth.test.ts > error handling > TEST-01.11a returns 400 VALIDATION_ERROR for a malformed JSON body, with no stack trace or HTML 135ms
+ ✓ tests/auth.test.ts > error handling > TEST-01.11b returns 500 INTERNAL_ERROR for an unexpected server error, with no stack trace or HTML 149ms
+ × tests/auth.test.ts > NUL character in the login email (AC-01.19, Issue #74) > TEST-01.19 returns 401 INVALID_CREDENTIALS, not 500, and the server keeps answering 199ms
+   → expected 500 to be 401 // Object.is equality
+ ✓ tests/templates.test.ts > POST /templates > TEST-02.1a creates a template and returns it with createdById equal to the Manager's id 341ms
+ ✓ tests/templates.test.ts > POST /templates > TEST-02.1b trims name and unit and stores the trimmed value 299ms
+ ✓ tests/templates.test.ts > POST /templates > TEST-02.2 rejects a Participant with 403 and stores nothing 295ms
+ ✓ tests/templates.test.ts > AC-02.3 anonymous access > TEST-02.3a GET /templates with no cookie returns 401 UNAUTHENTICATED 275ms
+ ✓ tests/templates.test.ts > AC-02.3 anonymous access > TEST-02.3b POST /templates with no cookie returns 401 269ms
+ ✓ tests/templates.test.ts > AC-02.3 anonymous access > TEST-02.3c PUT /templates/1 with no cookie returns 401 324ms
+ ✓ tests/templates.test.ts > AC-02.4 min/max ordering > TEST-02.4a rejects minValue equal to maxValue on create 283ms
+ ✓ tests/templates.test.ts > AC-02.4 min/max ordering > TEST-02.4b rejects minValue greater than maxValue on create 347ms
+ ✓ tests/templates.test.ts > AC-02.4 min/max ordering > TEST-02.4c rejects minValue greater than maxValue on update, leaving the template unchanged 295ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5a rejects an empty body and stores nothing 308ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5b rejects a whitespace-only name 281ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5c rejects a non-numeric minValue 275ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5d rejects a maxValue with more than two decimals 269ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5e rejects an unknown field 275ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5f rejects a name longer than 100 characters after trimming 282ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5g rejects a unit longer than 20 characters after trimming 283ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5h rejects a numeric string for minValue 277ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5i rejects a maxValue outside the allowed range 283ms
+ ✓ tests/templates.test.ts > AC-02.5 / AC-02.11 / AC-02.12 validation > TEST-02.5j accepts a negative minValue 276ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.6a updates a template, keeps createdById, and GET reflects the change 295ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.6b allows a different Manager to update, and createdById stays the original Manager's id 419ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.7 rejects a Participant with 403 and leaves the template unchanged 276ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.8a returns 404 NOT_FOUND for a Manager updating a missing id 268ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.8b returns 400 for a non-integer id 271ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.8c returns 403 (not 404) for a Participant updating a missing id 274ms
+ ✓ tests/templates.test.ts > PUT /templates/:id > TEST-02.8d returns 400 VALIDATION_ERROR, not 500, for an id beyond Postgres's int4 range 283ms
+ ✓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > accepts a 100-character name (boundary) 276ms
+ ✓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > rejects a 99,000-character name with 400 VALIDATION_ERROR (body under the 100 kB limit) 305ms
+ ✓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > rejects a 102,000-character name with 400 VALIDATION_ERROR (body still under the 100 kB limit) 385ms
+ ✓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > POST /templates with a 110,000-character name returns 400 VALIDATION_ERROR, not 500 (body over the 100 kB limit) 289ms
+ ✓ tests/templates.test.ts > B2-01 oversized request body (AC-02.11, AC-02.17) > PUT /templates/:id with a 110,000-character name returns 400 VALIDATION_ERROR, not 500, and leaves the template unchanged 271ms
+ ✓ tests/templates.test.ts > GET /templates > TEST-02.9a returns both templates to a Manager, ordered by id ascending 280ms
+ ✓ tests/templates.test.ts > GET /templates > TEST-02.9b returns both templates to a Participant 279ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: create (AC-02.21) > TEST-02.21a creates a template with backdateDays 7 and GET shows 7 278ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: create (AC-02.21) > TEST-02.21b accepts the limits 0 and 30 284ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: create (AC-02.21) > TEST-02.21c stores null when the key is left out or sent as null 293ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: invalid values (AC-02.22) > TEST-02.22a rejects -1, 31, 2.5, "7" and true on POST and stores nothing 359ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: invalid values (AC-02.22) > TEST-02.22b rejects -1, 31, 2.5 and "7" on PUT and leaves the limit at 7 290ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: update (AC-02.23) > TEST-02.23a changes the limit from 7 to 3, keeps createdById, and GET shows 3 287ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: update (AC-02.23) > TEST-02.23b clears the limit with a PUT without the key and with backdateDays null 314ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: list (AC-02.24) > TEST-02.24 returns backdateDays for every template to a Manager and a Participant 305ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: Manager only (AC-02.25) > TEST-02.25a rejects a Participant POST with backdateDays with 403 and stores nothing 295ms
+ ✓ tests/templates.test.ts > Lab 7 back-dating limit: Manager only (AC-02.25) > TEST-02.25b rejects a Participant PUT with backdateDays with 403 and the limit stays null 305ms
+ × tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28a rejects a POST with NUL in the name with 400 and stores nothing 297ms
+   → expected 500 to be 400 // Object.is equality
+ × tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28b rejects a PUT with NUL in the name with 400 and the name stays 284ms
+   → expected 500 to be 400 // Object.is equality
+ × tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28c rejects a PUT with NUL in the unit with 400 and the unit stays 468ms
+   → expected 500 to be 400 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth.test.ts > NUL character in the login email (AC-01.19, Issue #74) > TEST-01.19 returns 401 INVALID_CREDENTIALS, not 500, and the server keeps answering
+AssertionError: expected 500 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 500
+
+ ❯ tests/auth.test.ts:250:24
+    248|       .send({ email: "test-manager\u0000@example.com", password: MANAG…
+    249|
+    250|     expect(res.status).toBe(401);
+       |                        ^
+    251|     expect(res.body).toEqual({
+    252|       error: { code: "INVALID_CREDENTIALS", message: wrongPassword.bod…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/staticFrontend.test.ts > mountFrontend > TEST-09.21 returns the API's JSON 404, not index.html, for an unknown /reminders path
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ tests/staticFrontend.test.ts:71:24
+     69|     const res = await request(buildApp(distDir)).get("/reminders/does-…
+     70|
+     71|     expect(res.status).toBe(404);
+       |                        ^
+     72|     expect(res.type).toBe("application/json");
+     73|     expect(res.body).toEqual({ error: { code: "NOT_FOUND", message: "N…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28a rejects a POST with NUL in the name with 400 and stores nothing
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ ❯ tests/templates.test.ts:629:24
+    627|       .send({ ...VALID_TEMPLATE, name: "Run\u0000ning" });
+    628|
+    629|     expect(res.status).toBe(400);
+       |                        ^
+    630|     expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    631|     await expect(prisma.template.count()).resolves.toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28b rejects a PUT with NUL in the name with 400 and the name stays
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ ❯ tests/templates.test.ts:643:24
+    641|       .send({ ...VALID_TEMPLATE, name: "Run\u0000ning" });
+    642|
+    643|     expect(res.status).toBe(400);
+       |                        ^
+    644|     expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    645|     expect(await listedTemplate(created.body.id)).toHaveProperty("name…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/templates.test.ts > NUL character in name or unit (AC-02.28, Issue #74) > TEST-02.28c rejects a PUT with NUL in the unit with 400 and the unit stays
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ ❯ tests/templates.test.ts:657:24
+    655|       .send({ ...VALID_TEMPLATE, unit: "k\u0000m" });
+    656|
+    657|     expect(res.status).toBe(400);
+       |                        ^
+    658|     expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    659|     expect(await listedTemplate(created.body.id)).toHaveProperty("unit…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  5 failed | 62 passed (67)
+   Start at  01:40:42
+   Duration  17.98s (tests 97%, import 2%)
+

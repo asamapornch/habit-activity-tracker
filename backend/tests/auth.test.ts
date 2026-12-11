@@ -236,3 +236,25 @@ describe("error handling", () => {
     });
   });
 });
+
+describe("NUL character in the login email (AC-01.19, Issue #74)", () => {
+  it("TEST-01.19 returns 401 INVALID_CREDENTIALS, not 500, and the server keeps answering", async () => {
+    const wrongPassword = await request(app)
+      .post("/auth/login")
+      .send({ email: manager.email, password: "wrong-password" });
+
+    const res = await request(app)
+      .post("/auth/login")
+      .send({ email: "test-manager\u0000@example.com", password: MANAGER_PASSWORD });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({
+      error: { code: "INVALID_CREDENTIALS", message: wrongPassword.body.error.message },
+    });
+
+    const later = await request(app)
+      .post("/auth/login")
+      .send({ email: manager.email, password: MANAGER_PASSWORD });
+    expect(later.status).toBe(200);
+  });
+});

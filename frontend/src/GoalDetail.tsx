@@ -22,11 +22,15 @@ interface GoalDetailProps {
   template: Template;
   onBack: () => void;
   onUnauthorized: () => void;
+  /** F-06 AC-06.26 (K-3): the PATCH response, so the goal list can show the new values. */
+  onRevised?: (goal: Goal) => void;
 }
 
 const byDate = (a: Entry, b: Entry) => a.date.localeCompare(b.date);
+// F-08 AC-08.18: "1 day recorded", not "1 days recorded" (same helper as Streaks.tsx).
+const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 
-export function GoalDetail({ goal, template, onBack, onUnauthorized }: GoalDetailProps) {
+export function GoalDetail({ goal, template, onBack, onUnauthorized, onRevised }: GoalDetailProps) {
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -100,6 +104,7 @@ export function GoalDetail({ goal, template, onBack, onUnauthorized }: GoalDetai
       const entry = await recordEntry(goal.id, { date, value: Number(value) });
       setEntries((current) => [...(current ?? []), entry].sort(byDate));
       setEntryCount((n) => n + 1);
+      setSummaryRefreshKey((key) => key + 1); // F-08 AC-08.17 (K-2): the new entry changes the figures
       setValue("");
     } catch (err) {
       if (isUnauthorized(err)) onUnauthorized();
@@ -138,6 +143,7 @@ export function GoalDetail({ goal, template, onBack, onUnauthorized }: GoalDetai
       const revised = await reviseGoal(goal.id, body);
       setEffectiveTarget(revised.dailyTarget);
       setEffectiveEndDate(revised.endDate);
+      onRevised?.(revised);
       setRevising(false);
       setSummaryRefreshKey((key) => key + 1); // F-08 AC-08.15: refetch so daysMet reflects the new target
     } catch (err) {
@@ -246,11 +252,8 @@ export function GoalDetail({ goal, template, onBack, onUnauthorized }: GoalDetai
       <section className="card summary-card" aria-label="Summary">
         <h3 className="card-title">This week / this month</h3>
         {!summary && !summaryError && <p className="status-message">Loading summary…</p>}
-        {summaryError && (
-          <p role="alert" className="error-box">
-            {summaryError}
-          </p>
-        )}
+        {/* F-08 AC-08.19 (K-4): stays in the panel, no role="alert", same as F-07 and F-09. */}
+        {summaryError && <p className="status-message">{summaryError}</p>}
         {summary && (
           <div className="summary-windows">
             <div className="summary-window">
@@ -262,7 +265,7 @@ export function GoalDetail({ goal, template, onBack, onUnauthorized }: GoalDetai
                 <p className="status-message">No entries recorded this week.</p>
               ) : (
                 <p>
-                  {summary.week.daysRecorded} days recorded, {summary.week.daysMet} met, total{" "}
+                  {days(summary.week.daysRecorded)} recorded, {summary.week.daysMet} met, total{" "}
                   {summary.week.total}, average {summary.week.average}
                 </p>
               )}
@@ -276,7 +279,7 @@ export function GoalDetail({ goal, template, onBack, onUnauthorized }: GoalDetai
                 <p className="status-message">No entries recorded this month.</p>
               ) : (
                 <p>
-                  {summary.month.daysRecorded} days recorded, {summary.month.daysMet} met, total{" "}
+                  {days(summary.month.daysRecorded)} recorded, {summary.month.daysMet} met, total{" "}
                   {summary.month.total}, average {summary.month.average}
                 </p>
               )}

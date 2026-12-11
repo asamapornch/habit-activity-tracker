@@ -168,6 +168,9 @@ export function Goals({ onUnauthorized }: { onUnauthorized: () => void }) {
         template={openTemplate}
         onBack={() => setOpenId(null)}
         onUnauthorized={onUnauthorized}
+        onRevised={(revised) =>
+          setGoals((current) => (current ?? []).map((g) => (g.id === revised.id ? revised : g)))
+        }
       />
     );
   else

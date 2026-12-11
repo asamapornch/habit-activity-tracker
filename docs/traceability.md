@@ -10,7 +10,8 @@ Test files: F-01 `backend/tests/auth.test.ts`, `frontend/src/App.test.tsx`; F-02
 F-05 `backend/tests/access.test.ts`; F-06 `backend/tests/goalRevisions.test.ts`, `backend/tests/effectiveOn.test.ts`
 (unit, D-15), `frontend/src/GoalDetail.test.tsx`; F-07 `backend/tests/streaks.test.ts`,
 `frontend/src/Streaks.test.tsx`; F-08 `backend/tests/goalSummaries.test.ts`, `frontend/src/GoalDetail.test.tsx`;
-F-09 `backend/tests/reminders.test.ts`, `frontend/src/Reminders.test.tsx`.
+F-09 `backend/tests/reminders.test.ts`, `frontend/src/Reminders.test.tsx`; F-10 `backend/tests/performance.test.ts`
+(NFR-07).
 
 ## 1. Functional requirements
 
@@ -54,20 +55,20 @@ F-09 `backend/tests/reminders.test.ts`, `frontend/src/Reminders.test.tsx`.
 | Requirement | Feature or responsibility | Established / verified | Verification | Status |
 | --- | --- | --- | --- | --- |
 | NFR-01 Hashed passwords | F-01 | 1 / 1 | AC-01.6 / TEST-01.6 (stored hash differs from plaintext, bcrypt) | Verified |
-| NFR-02 Server-side authorization | Authorization responsibility (F-01, F-05) | 1 / 1, extended each sprint | AC-01.4, 01.5, 01.9, 01.10, 02.3, 02.19, 03.2, 03.14, 03.19, 04.2, 04.17, 04.22, 05.1, 05.3 / same TEST IDs | Verified for Sprint 1 endpoints; extended to every Sprint 2/3 endpoint by the 401/403/404 tests of F-06 (TEST-06.4a, 06.4b, 06.6), F-07 (TEST-07.9a to 07.11), F-08 (TEST-08.7a to 08.9) and F-09 (TEST-09.3a, 09.3b, 09.5, 09.9, 09.13b) |
+| NFR-02 Server-side authorization | Authorization responsibility (F-01, F-05) | 1 / 1, extended each sprint | AC-01.4, 01.5, 01.9, 01.10, 02.3, 02.19, 03.2, 03.14, 03.19, 04.2, 04.17, 04.22, 05.1, 05.3 / same TEST IDs | Verified for Sprint 1 endpoints; extended to every Sprint 2/3 endpoint by the 401/403/404 tests of F-06 (TEST-06.4a, 06.4b, 06.6), F-07 (TEST-07.9a to 07.11), F-08 (TEST-08.7a to 08.9) and F-09 (TEST-09.3a, 09.3b, 09.5, 09.9, 09.13b), and in one matrix by AC-05.10 / TEST-05.10a to 05.10d (F-05 v1.3, PR #106) |
 | NFR-03 No secrets in Git | Configuration responsibility | 1 / 1 | Manual: repository inspection; `.env` git-ignored, `.env.example` placeholders, seed reads passwords from env | Verified (manual) |
 | NFR-04 One-command test suite | README | 1 / 1 | Manual: clean-checkout `npm test` in `backend/` and `frontend/` recorded in the evidence README | Verified (manual) |
-| NFR-05 Clear 4xx errors, no crash | Error-handling responsibility | 1 / 1, extended each sprint | AC-01.2, 01.7, 01.11, 01.13, 01.17, 01.18, 02.5, 02.8, 02.11, 02.12, 02.17, 02.20, 03.4, 03.6, 03.14, 03.18, 03.20, 04.4, 04.17, 04.21, 04.23 / same TEST IDs; Lab 7: AC-02.22 / TEST-02.22a, 02.22b (added after release `b53e7bc` on 2026-11-26 23:25 +07: correction of an omission; the AC and tests existed and were implemented in PRs #69/#70) | Verified for Sprint 1 endpoints |
-| NFR-06 Docker, durable DB, GCP | F-10 | 3 (Lab 5) | AC-10.1 to AC-10.3, `docs/sprints/sprint-3/F-10-deployment-hardening.md` v1.0 section 2.1, citing Lab 5 evidence already on main | Verified (Lab 5, already released) |
-| NFR-07 Response time 500 ms | F-10 | 3 | AC-10.5 to AC-10.8 / TEST-10.1 to TEST-10.4, `docs/sprints/sprint-3/F-10-deployment-hardening.md` v1.0 section 2.2 | Contract written (planned); no timing test exists yet |
-| NFR-08 CI on every PR | F-10 | 3 (Lab 5) | AC-10.4, `docs/sprints/sprint-3/F-10-deployment-hardening.md` v1.0 section 2.1, citing ci-docker.yml and Lab 5 Issue C-02 evidence already on main | Verified (Lab 5, already released) |
+| NFR-05 Clear 4xx errors, no crash | Error-handling responsibility | 1 / 1, extended each sprint | AC-01.2, 01.7, 01.11, 01.13, 01.17, 01.18, 02.5, 02.8, 02.11, 02.12, 02.17, 02.20, 03.4, 03.6, 03.14, 03.18, 03.20, 04.4, 04.17, 04.21, 04.23 / same TEST IDs; Final: AC-01.19, AC-02.28, AC-09.21 / TEST-01.19, 02.28a to 02.28d, 09.21 (UAT X-03 and K-1, PR #104); Lab 7: AC-02.22 / TEST-02.22a, 02.22b (added after release `b53e7bc` on 2026-11-26 23:25 +07: correction of an omission; the AC and tests existed and were implemented in PRs #69/#70) | Verified for Sprint 1 endpoints; UAT X-03 (NUL character, AC-01.19, AC-02.28) and K-1 (unknown `/reminders/*` path, AC-09.21) verified in PR #104 |
+| NFR-06 Docker, durable DB, GCP | F-10 | 3 (Lab 5) | AC-10.1 to AC-10.3, `docs/sprints/sprint-3/F-10-deployment-hardening.md` v1.2 section 2.1, citing Lab 5 evidence already on main | Verified (Lab 5, already released) |
+| NFR-07 Response time 500 ms | F-10 | 3 | AC-10.5 to AC-10.8 / TEST-10.1 to TEST-10.4 in `backend/tests/performance.test.ts`, `docs/sprints/sprint-3/F-10-deployment-hardening.md` v1.2 section 2.2 (D-22/D-23 settled on Issue #83). Measured with 366 entries: progress 9.4 to 14.3 ms, streaks 6.4 to 9.7 ms, summary 8.0 to 11.5 ms locally (4 runs), 12.0 / 10.9 / 9.6 ms in CI run 48628783606; target under 500 ms | Verified (PR #107; controls, no real red, stated in the contract) |
+| NFR-08 CI on every PR | F-10 | 3 (Lab 5) | AC-10.4, `docs/sprints/sprint-3/F-10-deployment-hardening.md` v1.2 section 2.1, citing ci-docker.yml and Lab 5 Issue C-02 evidence already on main | Verified (Lab 5, already released) |
 
 ## 4. Coverage gaps
 
 - No Sprint 1 requirement is without a feature and verification.
 - FR-10 to FR-14 and BR-10 to BR-13 are verified on `sprint-1-staging` (F-06 to F-09, PRs #84, #96, #85,
-  #86). Not yet verified: NFR-07 (F-10 timing test, contract v1.0 only, no test yet; D-22/D-23 still
-  proposed). NFR-06 and NFR-08 are verified (Lab 5, released on `main`).
+  #86). NFR-07 is verified by the F-10 timing tests (PR #107). NFR-06 and NFR-08 are verified (Lab 5,
+  released on `main`). No baseline FR, BR or NFR is left without a verification.
 - NFR-03 and NFR-04 are verified by manual checks, not automated tests.
 - One small unit-test layer since Sprint 2 (SRS D-15): `effectiveOn` (TEST-06.14). All other rule
   logic is verified through API tests against the real database, which also cover persistence and
@@ -94,15 +95,16 @@ F-09 `backend/tests/reminders.test.ts`, `frontend/src/Reminders.test.tsx`.
 | One reminder schedule per goal, PUT replaces it (D-20); idempotent DELETE 204 (D-21) | SRS v1.3, F-09 v1.1.1 | PR #78 |
 | Panel load errors on the goal and Goals screens stay inside the panel, no `role="alert"` (AC-09.20, AC-07.16) | F-09 v1.4, F-07 v1.5 | PR #86 review (asamapornch), PR #96 |
 
-## 6. Known issues and remaining work (found on `sprint-1-staging` `d1eddad`, 2026-11-28)
+## 6. Known issues and remaining work (found on `sprint-1-staging` `d1eddad`, 2026-11-28; status on `dc65d4c`, 2026-12-11)
 
-None blocks the Deliverable 2 release. Each goes into the remaining-work plan to 13 December.
+None blocked the Deliverable 2 release. All six were fixed before the Final Delivery code lock; the
+fixing PR and its tests are in the Status column.
 
-| # | Issue | Feature | Owner |
-| --- | --- | --- | --- |
-| K-1 | `backend/src/lib/staticFrontend.ts` `API_PATH_PREFIXES` does not list `/reminders`: an unknown path under `/reminders/` returns `index.html` instead of the API 404 (real routes work, they are mounted first) | F-09 | warunwora |
-| K-2 | The Summary panel does not refetch after an entry is recorded (only after a revision, AC-08.15); it is correct after a reload | F-08 | asamapornch |
-| K-3 | After a revision, the goal list shows the old target and end date until a reload (`Goals.tsx` loads the list once); `GET /goals` already returns the effective values | F-06 | asamapornch |
-| K-4 | F-08 Summary load error uses `role="alert"`; F-07 and F-09 keep the error in the panel | F-08 | asamapornch |
-| K-5 | NFR-07 (response time) not verified: F-10 timing test not written; D-22/D-23 still proposed | F-10 | to be assigned |
-| K-6 | UAT X-03 (Issue #74): NUL character in a template name or login email may return 500; known limitation since `v1.1-lab7` | F-01, F-02 | asamapornch (triaged) |
+| # | Issue | Feature | Owner | Status |
+| --- | --- | --- | --- | --- |
+| K-1 | `backend/src/lib/staticFrontend.ts` `API_PATH_PREFIXES` does not list `/reminders`: an unknown path under `/reminders/` returns `index.html` instead of the API 404 (real routes work, they are mounted first) | F-09 | warunwora | Fixed in PR #104 (AC-09.21, TEST-09.21) |
+| K-2 | The Summary panel does not refetch after an entry is recorded (only after a revision, AC-08.15); it is correct after a reload | F-08 | asamapornch | Fixed in PR #105 (AC-08.17, TEST-08.17) |
+| K-3 | After a revision, the goal list shows the old target and end date until a reload (`Goals.tsx` loads the list once); `GET /goals` already returns the effective values | F-06 | asamapornch | Fixed in PR #105 (AC-06.26, TEST-06.27) |
+| K-4 | F-08 Summary load error uses `role="alert"`; F-07 and F-09 keep the error in the panel | F-08 | asamapornch | Fixed in PR #105 (AC-08.19, TEST-08.10b changed) |
+| K-5 | NFR-07 (response time) not verified: F-10 timing test not written; D-22/D-23 still proposed | F-10 | asamapornch (assigned for Final Delivery) | Fixed in PR #107 (TEST-10.1 to 10.4, D-22/D-23 settled on #83) |
+| K-6 | UAT X-03 (Issue #74): NUL character in a template name or login email may return 500; known limitation since `v1.1-lab7` | F-01, F-02 | asamapornch (triaged), fixed by warunwora | Fixed in PR #104 (AC-01.19, AC-02.28, TEST-01.19, 02.28a to 02.28d); Issue #74 closes after the release |
