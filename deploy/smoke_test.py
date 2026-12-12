@@ -67,10 +67,11 @@ Known leftover limitation (Issue #99, not worked around): no DELETE endpoint
 exists for templates/goals/entries, so the one goal and one entry check 6
 creates are left in the database after every SMOKE_D2=1 run; only the
 reminder schedule is cleaned up (it has its own DELETE). Re-running with
-SMOKE_D2=1 the same day, or on a later day, reuses the same leftover goal
-instead of creating another one (it looks for a goal on the L7-CHECK
-template, other than the Lab 7 fixture goal itself, owned by participant 1)
-and treats a 409 on the one-per-day entry POST as already-present rather
+SMOKE_D2=1 reuses the same leftover goal instead of creating another one
+(it looks for a goal on the L7-CHECK template, other than the Lab 7 fixture
+goal itself, owned by participant 1, whose effective endDate is today or
+later; a goal that has already ended is skipped and a new one is created,
+because an ended goal rejects today's entry and any revision) and treats a 409 on the one-per-day entry POST as already-present rather
 than a failure, so repeated runs do not pile up new leftover rows.
 
 Retries: only failures that can clear up while a new Cloud Run revision starts
@@ -296,15 +297,28 @@ def find_l7_template(base: str, cookie: str) -> dict | None:
     return None
 
 
+def reusable_goal(goals: list, template_id: int, today: str) -> dict | None:
+    """A leftover goal from an earlier run that is still active today.
+
+    GET /goals returns the effective endDate. A goal that ended before today
+    rejects today's entry and any revision (409 "already ended"), so it is
+    skipped and a fresh goal is created instead.
+    """
+    return next(
+        (g for g in goals
+         if g.get("templateId") == template_id
+         and g.get("id") != L7_FIXTURE_GOAL_ID
+         and str(g.get("endDate", "")) >= today),
+        None,
+    )
+
+
 def find_or_create_goal(results: list[bool], base: str, cookie: str, template: dict) -> int | None:
     template_id = template["id"]
     today = today_bkk()
 
     existing = request(base, "GET", "/goals", cookie=cookie).json()
-    reused = next(
-        (g for g in existing if g.get("templateId") == template_id and g.get("id") != L7_FIXTURE_GOAL_ID),
-        None,
-    )
+    reused = reusable_goal(existing, template_id, today)
     if reused is not None:
         step(results, "D2-GOAL-CREATE", True, f"reused goal {reused['id']} from an earlier run (idempotent)")
         return reused["id"]
@@ -320,10 +334,7 @@ def find_or_create_goal(results: list[bool], base: str, cookie: str, template: d
     if res.status == 409:
         # Another run created it between our GET and this POST; fetch again.
         existing = request(base, "GET", "/goals", cookie=cookie).json()
-        reused = next(
-            (g for g in existing if g.get("templateId") == template_id and g.get("id") != L7_FIXTURE_GOAL_ID),
-            None,
-        )
+        reused = reusable_goal(existing, template_id, today)
         if reused is not None:
             step(results, "D2-GOAL-CREATE", True, f"reused goal {reused['id']} (race with another run)")
             return reused["id"]
