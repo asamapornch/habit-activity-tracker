@@ -1,0 +1,38 @@
+# Deploy demo run 48834369568 (push to main at 87702e07903e7504c8e478c64160afbbc0e58436), job 'deploy' (id 150158754651)
+# Excerpt of the 'Verify image, migrate and deploy' and 'Smoke test public URL' steps, copied from
+# 'gh run view 48834369568 --log'. Removed: env blocks, the runner's credential file paths, Python tool paths,
+# the GCP project number (console link and project-number service URL). Nothing else is changed.
+# Job 'test / test-and-docker' (id 150156987811): backend 21 files 297 passed, frontend 6 files 76 passed.
+
+2026-12-11T17:20:00.8935944Z  Updating Cloud Run job [s65da36e2-migrate] in project [cpe-se-course-2026] region [asia-southeast1]
+2026-12-11T17:20:00.8936552Z  Updating job...
+2026-12-11T17:20:05.1585989Z  Done.
+2026-12-11T17:20:05.1995523Z  Job [s65da36e2-migrate] has successfully been updated.
+2026-12-11T17:20:05.1995909Z  To execute this job, use:
+2026-12-11T17:20:05.1996192Z  gcloud run jobs execute s65da36e2-migrate
+2026-12-11T17:20:05.9083830Z  Creating execution...
+2026-12-11T17:20:13.4610192Z  Provisioning resources............................................................done
+2026-12-11T17:20:23.4157771Z  Starting execution..........................................................................................................done
+2026-12-11T17:20:36.1946533Z  Running execution..............................................................................................................................................done
+2026-12-11T17:20:36.4084457Z  Done.
+2026-12-11T17:20:36.4473139Z  Execution [s65da36e2-migrate-xttjx] has successfully completed.
+2026-12-11T17:20:36.4473516Z  View details about this execution by running:
+2026-12-11T17:20:36.4473767Z  gcloud run jobs executions describe s65da36e2-migrate-xttjx
+2026-12-11T17:20:38.2951216Z  Deploying...
+2026-12-11T17:20:42.6001896Z  Creating Revision..............................done
+2026-12-11T17:20:47.9878780Z  Routing traffic...........................................................done
+2026-12-11T17:20:49.2442192Z  Done.
+2026-12-11T17:20:50.7082997Z  Service [s65da36e2] revision [s65da36e2-00013-rkb] has been deployed and is serving 100 percent of traffic.
+2026-12-11T17:20:51.4229791Z  Updating traffic...
+2026-12-11T17:20:54.1139387Z  Done.
+2026-12-11T17:20:54.1330206Z  URL: https://s65da36e2-4d7hbszvwq-as.a.run.app
+2026-12-11T17:20:54.1330611Z  Traffic:
+2026-12-11T17:20:54.1330843Z    100% LATEST (currently s65da36e2-00013-rkb)
+2026-12-11T17:20:56.0824190Z  Service URL: https://s65da36e2-4d7hbszvwq-as.a.run.app
+2026-12-11T17:20:57.6868652Z  Smoke testing https://s65da36e2-4d7hbszvwq-as.a.run.app
+2026-12-11T17:20:57.6869113Z  PASS  health: 200 ok
+2026-12-11T17:20:57.6869362Z  PASS  readiness/DB: 200 ready (database reachable)
+2026-12-11T17:20:57.6869638Z  PASS  HTML frontend: 200 text/html
+2026-12-11T17:20:57.6869910Z  PASS  JSON 404 for unknown API path: 404 JSON NOT_FOUND
+2026-12-11T17:20:57.6870217Z  SKIP  login: SMOKE_EMAIL/SMOKE_PASSWORD not set
+2026-12-11T17:20:57.6870475Z  4/4 checks passed
