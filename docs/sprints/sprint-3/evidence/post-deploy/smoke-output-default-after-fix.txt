@@ -1,0 +1,7 @@
+Smoke testing https://s65da36e2-4d7hbszvwq-as.a.run.app
+PASS  health: 200 ok
+PASS  readiness/DB: 200 ready (database reachable)
+PASS  HTML frontend: 200 text/html
+PASS  JSON 404 for unknown API path: 404 JSON NOT_FOUND
+SKIP  login: SMOKE_EMAIL/SMOKE_PASSWORD not set
+4/4 checks passed
