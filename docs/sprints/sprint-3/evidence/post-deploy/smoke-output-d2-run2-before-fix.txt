@@ -1,0 +1,29 @@
+Smoke testing https://s65da36e2-4d7hbszvwq-as.a.run.app
+PASS  health: 200 ok
+PASS  readiness/DB: 200 ready (database reachable)
+PASS  HTML frontend: 200 text/html
+PASS  JSON 404 for unknown API path: 404 JSON NOT_FOUND
+PASS  login: 200, session works and logged out (role PARTICIPANT)
+== Sprint 2/3 feature journey (participant 1) ==
+PASS  D2-GOAL-CREATE: reused goal 13 from an earlier run (idempotent)
+FAIL  D2-ENTRY-TODAY: POST /goals/13/entries date=2026-12-12 value=100.0 -> 400 (already present from an earlier run today)
+FAIL  F06-REVISE: PATCH /goals/13 dailyTarget=100.0 endDate=2026-12-25 -> expected 200 with those effective values, got 409 {'error': {'code': 'CONFLICT', 'message': 'This goal has already ended and cannot be revised.'}}
+FAIL  F06-REVISE-READBACK: GET /goals/13 -> expected effective dailyTarget=100.0 endDate=2026-12-25, got {'id': 13, 'userId': 2, 'templateId': 12, 'dailyTarget': 100, 'startDate': '2026-11-28', 'endDate': '2026-12-11'}
+FAIL  F06-REVISE-REJECTED: PATCH /goals/13 dailyTarget=101.0 (out of range) -> expected 400 VALIDATION_ERROR "Daily target must be within the template range.", got 409 None
+FAIL  F07-STREAKS: GET /goals/13/streaks -> expected currentStreak>=1 and longestStreak>=1 (today's entry meets target), got {'goalId': 13, 'currentStreak': 0, 'longestStreak': 1}
+FAIL  F08-SUMMARY: GET /goals/13/summary -> expected week/month daysRecorded>=1 and daysMet>=1, got week={'start': '2026-12-07', 'end': '2026-12-11', 'daysRecorded': 0, 'daysMet': 0, 'total': 0, 'average': 0} month={'start': '2026-12-01', 'end': '2026-12-11', 'daysRecorded': 0, 'daysMet': 0, 'total': 0, 'average': 0}
+PASS  F09-REMINDER-PUT: PUT /goals/13/reminder weekdays=[6] time=09:00 -> expected 200 echoing that, got 200 {'goalId': 13, 'weekdays': [6], 'time': '09:00'}
+PASS  F09-REMINDER-GET: GET /goals/13/reminder -> expected 200 {weekdays: [6], time: '09:00'}, got 200 {'goalId': 13, 'weekdays': [6], 'time': '09:00'}
+== Access restriction (participant 2) ==
+PASS  P2-CANNOT-READ-GOAL: GET /goals/13 as participant 2 -> expected 404 NOT_FOUND, got 404 {'error': {'code': 'NOT_FOUND', 'message': 'Goal not found.'}}
+PASS  P2-CANNOT-REVISE-GOAL: PATCH /goals/13 as participant 2 -> expected 404 NOT_FOUND, got 404 {'error': {'code': 'NOT_FOUND', 'message': 'Goal not found.'}}
+PASS  P2-CANNOT-READ-REMINDER: GET /goals/13/reminder as participant 2 -> expected 404 NOT_FOUND, got 404 {'error': {'code': 'NOT_FOUND', 'message': 'Goal not found.'}}
+PASS  P2-CANNOT-SET-REMINDER: PUT /goals/13/reminder as participant 2 -> expected 404 NOT_FOUND, got 404 {'error': {'code': 'NOT_FOUND', 'message': 'Goal not found.'}}
+PASS  F09-REMINDER-DELETE: DELETE /goals/13/reminder -> expected 204, got 204
+PASS  F09-REMINDER-GONE: GET /goals/13/reminder after DELETE -> expected 404 NOT_FOUND, got 404 {'error': {'code': 'NOT_FOUND', 'message': 'No reminder schedule set for this goal.'}}
+== Persistence (fresh login session) ==
+FAIL  PERSIST-ACROSS-SESSION: GET /goals/13 on a brand-new login -> expected the revised dailyTarget=100.0 endDate=2026-12-25 to still be there, got {'id': 13, 'userId': 2, 'templateId': 12, 'dailyTarget': 100, 'startDate': '2026-11-28', 'endDate': '2026-12-11'}
+== Persistence across releases (Lab 7 fixture, goal 12) ==
+PASS  PERSIST-LAB7-GOAL: GET /goals/12 (Lab 7 fixture) -> expected 200, got 200
+PASS  PERSIST-LAB7-ENTRIES: GET /goals/12/entries -> expected dates ('2026-11-17', '2026-11-25', '2026-11-27') present, got ['2026-11-17', '2026-11-25', '2026-11-27'] (missing: [])
+16/23 checks passed
